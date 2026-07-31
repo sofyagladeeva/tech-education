@@ -1,0 +1,3354 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Как всё устроено — для Софьи</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:#ffffff; color:#0a0a0a; font-family:'Helvetica Neue',Arial,sans-serif; font-size:16px; line-height:1.7; }
+
+/* PROGRESS */
+.progress-bar { position:fixed; top:0; left:0; right:0; height:3px; background:#e8e8e8; z-index:200; }
+.progress-fill { height:100%; background:#e63030; width:0%; transition:width 0.1s; }
+
+/* HEADER */
+.header { padding:70px 64px 50px; border-bottom:1px solid #e8e8e8; }
+.header h1 { font-size:48px; font-weight:800; letter-spacing:-2px; line-height:1.1; margin-bottom:16px; }
+.header h1 em { color:#e63030; font-style:normal; }
+.header .subtitle { color:#888; font-size:17px; max-width:600px; }
+
+/* TABS */
+.tabs {
+  position:sticky; top:3px; z-index:150;
+  background:rgba(255,255,255,0.97); backdrop-filter:blur(10px);
+  border-bottom:1px solid #e8e8e8;
+  display:flex; gap:0; padding:0 64px;
+}
+.tab {
+  padding:18px 28px; font-size:15px; font-weight:600;
+  color:#aaa; cursor:pointer; border-bottom:2px solid transparent;
+  transition:all 0.2s; white-space:nowrap;
+}
+.tab:hover { color:#555; }
+.tab.active { color:#0a0a0a; border-bottom-color:#e63030; }
+
+/* PANELS */
+.panel { display:none; }
+.panel.active { display:block; }
+
+/* ============ УЧЕБНИК ============ */
+.guide { padding:64px; max-width:1300px; }
+
+.section { margin-bottom:96px; scroll-margin-top:70px; }
+.section-header { display:flex; align-items:flex-start; gap:20px; margin-bottom:36px; }
+.section-num {
+  background:#e63030; color:#fff; font-weight:800; font-size:13px;
+  width:32px; height:32px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:6px;
+}
+.section-header-text h2 { font-size:32px; font-weight:800; letter-spacing:-0.5px; }
+.section-header-text p { color:#888; font-size:15px; margin-top:6px; }
+
+.big-answer {
+  background:#f5f5f5; border-radius:16px; padding:32px 36px; margin-bottom:24px;
+  font-size:17px; color:#333; line-height:1.8; border:1px solid #e8e8e8;
+}
+.big-answer strong { color:#0a0a0a; }
+
+.analogy {
+  background:#f0faf0; border:1px solid #c8e6c8; border-radius:12px; padding:24px 28px; margin-bottom:20px;
+}
+.analogy-label { font-size:11px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:#3d8b3d; margin-bottom:10px; }
+.analogy p { color:#444; font-size:15px; line-height:1.8; }
+.analogy p+p { margin-top:10px; }
+
+.grid { display:grid; gap:16px; }
+.grid-2 { grid-template-columns:repeat(2,1fr); }
+.grid-3 { grid-template-columns:repeat(3,1fr); }
+
+.card { background:#f5f5f5; border:1px solid #e8e8e8; border-radius:14px; padding:26px 28px; }
+.card-icon { font-size:32px; margin-bottom:14px; }
+.card h3 { font-size:18px; font-weight:700; margin-bottom:10px; }
+.card p { color:#666; font-size:14px; line-height:1.7; }
+.card p+p { margin-top:8px; }
+.card.accent { border-color:#e63030; }
+.card.accent h3 { color:#e63030; }
+
+.flow {
+  display:flex; align-items:center; flex-wrap:wrap; gap:0; margin:24px 0;
+  background:#f5f5f5; border:1px solid #e8e8e8; border-radius:14px; padding:24px; overflow-x:auto;
+}
+.flow-step { text-align:center; padding:0 16px; }
+.flow-step .icon { font-size:28px; margin-bottom:8px; }
+.flow-step .name { font-size:14px; font-weight:700; }
+.flow-step .desc { font-size:12px; color:#999; margin-top:4px; }
+.flow-arrow { color:#ccc; font-size:22px; flex-shrink:0; padding:0 4px; }
+
+.compare { width:100%; border-collapse:collapse; font-size:14px; }
+.compare th { text-align:left; padding:14px 18px; background:#f5f5f5; border-bottom:2px solid #e0e0e0; color:#999; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.8px; }
+.compare td { padding:16px 18px; border-bottom:1px solid #eeeeee; vertical-align:top; color:#555; }
+.compare tr:last-child td { border-bottom:none; }
+.compare td:first-child { font-weight:700; color:#0a0a0a; }
+
+.tag { display:inline-block; padding:3px 10px; border-radius:20px; font-size:12px; font-weight:600; margin:2px; }
+.tag-red    { background:#fdecea; color:#c62828; border:1px solid #f5c6c6; }
+.tag-green  { background:#e8f5e9; color:#2e7d32; border:1px solid #c8e6c9; }
+.tag-blue   { background:#e3f2fd; color:#1565c0; border:1px solid #bbdefb; }
+.tag-yellow { background:#fffde7; color:#f57f17; border:1px solid #fff9c4; }
+.tag-gray   { background:#f5f5f5; color:#757575; border:1px solid #e0e0e0; }
+
+.warning { background:#fffbf0; border:1px solid #f5d78a; border-radius:12px; padding:20px 24px; margin:20px 0; color:#8a6000; font-size:14px; line-height:1.7; }
+.warning strong { color:#c47f00; }
+
+.from-project { border-left:3px solid #e63030; padding:16px 20px; margin:20px 0; background:#fff8f8; border-radius:0 10px 10px 0; }
+.from-project .label { font-size:11px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:#e63030; margin-bottom:8px; }
+.from-project p { font-size:14px; color:#555; line-height:1.7; }
+
+.project-card { background:#f5f5f5; border:1px solid #e8e8e8; border-radius:14px; padding:22px 24px; }
+.project-card h4 { font-size:15px; font-weight:700; font-family:monospace; margin-bottom:8px; }
+.project-card .project-desc { font-size:13px; color:#888; margin-bottom:12px; }
+
+.divider { border:none; border-top:1px solid #eeeeee; margin:60px 0; }
+code { background:#f0f0f0; padding:2px 8px; border-radius:5px; font-family:monospace; font-size:13px; color:#333; }
+
+/* ============ КАРТОЧКИ ============ */
+.cards-panel { padding:64px; }
+.cards-panel h2 { font-size:32px; font-weight:800; margin-bottom:8px; }
+.cards-panel .subtitle { color:#888; font-size:15px; margin-bottom:48px; }
+
+.flashcard-container {
+  display:flex; flex-direction:column; align-items:center; gap:32px;
+}
+
+.flashcard-progress-text { color:#888; font-size:14px; }
+
+.flashcard-scene {
+  width:600px; max-width:100%; height:320px;
+  perspective:1000px; cursor:pointer;
+}
+.flashcard-scene:hover .flashcard { box-shadow:0 0 0 2px #e63030; }
+
+.flashcard {
+  width:100%; height:100%; position:relative;
+  transform-style:preserve-3d; transition:transform 0.5s;
+  border-radius:20px;
+}
+.flashcard.flipped { transform:rotateY(180deg); }
+
+.flashcard-face {
+  position:absolute; inset:0;
+  backface-visibility:hidden;
+  border-radius:20px; padding:40px;
+  display:flex; flex-direction:column;
+}
+
+.flashcard-front {
+  background:#f5f5f5; border:1px solid #e0e0e0;
+  justify-content:space-between;
+}
+.flashcard-back {
+  background:#fff5f5; border:1px solid #f0c0c0;
+  transform:rotateY(180deg);
+  justify-content:space-between;
+}
+
+.flashcard-label { font-size:11px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:#aaa; }
+.flashcard-back .flashcard-label { color:#e63030; }
+.flashcard-question { font-size:22px; font-weight:700; line-height:1.4; color:#0a0a0a; margin:auto 0; }
+.flashcard-answer { font-size:16px; line-height:1.6; color:#333; margin:auto 0; }
+.flashcard-hint { font-size:12px; color:#bbb; text-align:right; }
+.flashcard-back .flashcard-hint { color:#e0b0b0; }
+
+.flashcard-controls { display:flex; gap:16px; align-items:center; }
+.fc-btn {
+  background:#f0f0f0; border:1px solid #ddd; color:#555;
+  padding:12px 28px; border-radius:10px; font-size:15px; font-weight:600;
+  cursor:pointer; transition:all 0.15s;
+}
+.fc-btn:hover { background:#e8e8e8; color:#0a0a0a; border-color:#bbb; }
+.fc-btn.primary { background:#e63030; border-color:#e63030; color:#fff; }
+.fc-btn.primary:hover { background:#cc2020; }
+
+.fc-dots { display:flex; gap:6px; }
+.fc-dot { width:8px; height:8px; border-radius:50%; background:#ddd; transition:background 0.2s; }
+.fc-dot.active { background:#e63030; }
+
+/* PRACTICE STEPS */
+.practice-step {
+  display:flex; gap:16px; align-items:flex-start;
+  background:#f5f5f5; border:1px solid #e8e8e8; border-radius:12px; padding:18px 20px;
+}
+.ps-num {
+  background:#e63030; color:#fff; font-weight:800; font-size:13px;
+  width:30px; height:30px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+}
+.ps-body { flex:1; }
+.ps-title { font-size:15px; font-weight:700; margin-bottom:4px; }
+.ps-desc { font-size:13px; color:#888; line-height:1.6; }
+.ps-cmd {
+  font-family:monospace; font-size:13px; background:#eeeeee;
+  border-radius:8px; padding:10px 14px; margin-top:8px; color:#2e7d4f;
+  line-height:1.8; white-space:pre;
+}
+
+/* CMD TABLE */
+.cmd-line { display:flex; justify-content:space-between; align-items:baseline; padding:6px 0; border-bottom:1px solid #eeeeee; gap:16px; }
+.cmd-line:last-child { border-bottom:none; }
+.cmd-text { color:#2e7d4f; font-size:13px; white-space:nowrap; }
+.cmd-desc { color:#888; font-size:12px; text-align:right; }
+
+/* CHECKLIST */
+.checklist-block { display:flex; flex-direction:column; gap:10px; }
+.cl-item { display:flex; gap:14px; align-items:flex-start; padding:14px 18px; background:#f5f5f5; border:1px solid #e8e8e8; border-radius:10px; cursor:pointer; }
+.cl-item:hover { border-color:#ccc; }
+.cl-box {
+  width:20px; height:20px; border-radius:5px; border:2px solid #ccc;
+  flex-shrink:0; margin-top:1px; cursor:pointer; transition:all 0.15s;
+  display:flex; align-items:center; justify-content:center;
+}
+.cl-box.checked { background:#e63030; border-color:#e63030; }
+.cl-box.checked::after { content:'✓'; color:#fff; font-size:12px; font-weight:700; }
+.cl-text { font-size:14px; color:#444; line-height:1.5; }
+
+/* AI Q&A */
+.fc-qa {
+  width:600px; max-width:100%;
+  background:#f5f5f5; border:1px solid #ddd; border-radius:16px;
+  padding:24px; display:flex; flex-direction:column; gap:14px;
+}
+.fc-qa-header {
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  font-size:14px; color:#888;
+}
+.fc-key-btn {
+  background:none; border:1px solid #ccc; color:#888;
+  padding:5px 12px; border-radius:8px; font-size:12px; cursor:pointer;
+  transition:all 0.15s; white-space:nowrap;
+}
+.fc-key-btn:hover { border-color:#bbb; color:#444; }
+.fc-key-btn.has-key { border-color:#4a8a4a; color:#2e7d4f; }
+.fc-qa-input-row { display:flex; gap:10px; }
+.fc-qa-input {
+  flex:1; background:#ffffff; border:1px solid #ddd; border-radius:10px;
+  padding:12px 16px; font-size:14px; color:#0a0a0a; outline:none;
+  font-family:inherit; transition:border-color 0.15s;
+}
+.fc-qa-input:focus { border-color:#e63030; }
+.fc-qa-input::placeholder { color:#bbb; }
+.fc-qa-send {
+  background:#e63030; color:#fff; border:none; border-radius:10px;
+  padding:12px 20px; font-size:14px; font-weight:600; cursor:pointer;
+  transition:background 0.15s; white-space:nowrap;
+}
+.fc-qa-send:hover { background:#cc2020; }
+.fc-qa-send:disabled { background:#ddd; color:#aaa; cursor:not-allowed; }
+.fc-qa-answer {
+  font-size:14px; line-height:1.7; color:#444; display:none;
+  background:#ffffff; border-radius:10px; padding:16px;
+  border-left:3px solid #e63030;
+}
+.fc-qa-answer.show { display:block; }
+.fc-qa-answer.loading { color:#aaa; font-style:italic; }
+.fc-qa-answer.error { border-left-color:#f0b400; color:#8a6000; }
+
+/* ============ ТЕСТ ============ */
+.quiz-panel { padding:64px; max-width:900px; }
+.quiz-panel h2 { font-size:32px; font-weight:800; margin-bottom:8px; }
+.quiz-panel .subtitle { color:#888; font-size:15px; margin-bottom:48px; }
+
+.quiz-question-block { margin-bottom:40px; }
+.quiz-q-num { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#aaa; margin-bottom:10px; }
+.quiz-q-text { font-size:20px; font-weight:700; line-height:1.4; margin-bottom:20px; }
+
+.quiz-options { display:flex; flex-direction:column; gap:10px; }
+.quiz-option {
+  background:#f5f5f5; border:1px solid #e0e0e0; border-radius:12px;
+  padding:16px 20px; cursor:pointer; font-size:15px; color:#444;
+  transition:all 0.15s; display:flex; align-items:center; gap:14px;
+}
+.quiz-option:hover { border-color:#bbb; color:#0a0a0a; background:#eeeeee; }
+.quiz-option.selected { border-color:#e63030; color:#0a0a0a; background:#fff5f5; }
+.quiz-option.correct { border-color:#4caf6e; color:#2e7d4f; background:#f0fff4; pointer-events:none; }
+.quiz-option.wrong { border-color:#e63030; color:#aaa; background:#fff5f5; pointer-events:none; text-decoration:line-through; }
+.quiz-option.correct-answer { border-color:#4caf6e; color:#2e7d4f; background:#f0fff4; pointer-events:none; }
+.quiz-option-dot {
+  width:20px; height:20px; border-radius:50%; border:2px solid #ccc;
+  flex-shrink:0; display:flex; align-items:center; justify-content:center;
+  font-size:12px; font-weight:700;
+}
+.quiz-option.selected .quiz-option-dot { border-color:#e63030; background:#e63030; color:#fff; }
+.quiz-option.correct .quiz-option-dot { border-color:#4caf6e; background:#4caf6e; color:#fff; }
+.quiz-option.wrong .quiz-option-dot { border-color:#ccc; }
+.quiz-option.correct-answer .quiz-option-dot { border-color:#4caf6e; background:#4caf6e; color:#fff; }
+
+.quiz-explanation {
+  margin-top:14px; padding:16px 20px;
+  background:#f0fff4; border:1px solid #c8e6c8; border-radius:10px;
+  font-size:14px; color:#444; line-height:1.7;
+  display:none;
+}
+.quiz-explanation.show { display:block; }
+.quiz-explanation.wrong-exp { background:#fff8f8; border-color:#f0c0c0; }
+.quiz-explanation strong { color:#2e7d4f; }
+.quiz-explanation.wrong-exp strong { color:#e63030; }
+
+.quiz-submit-btn {
+  background:#e63030; color:#fff; border:none;
+  padding:16px 40px; border-radius:12px; font-size:16px; font-weight:700;
+  cursor:pointer; transition:background 0.2s; margin-top:20px;
+}
+.quiz-submit-btn:hover { background:#cc2020; }
+.quiz-submit-btn:disabled { background:#ddd; color:#aaa; cursor:not-allowed; }
+
+/* RESULTS */
+.results { display:none; padding:48px; background:#f5f5f5; border-radius:20px; border:1px solid #e0e0e0; margin-top:40px; }
+.results.show { display:block; }
+.results-score { font-size:64px; font-weight:800; color:#e63030; line-height:1; }
+.results-label { font-size:20px; color:#888; margin-top:8px; margin-bottom:32px; }
+.results-title { font-size:24px; font-weight:700; margin-bottom:24px; }
+
+.result-item { padding:20px 0; border-bottom:1px solid #e8e8e8; }
+.result-item:last-child { border-bottom:none; }
+.result-item-q { font-size:15px; font-weight:600; margin-bottom:10px; display:flex; gap:12px; align-items:flex-start; }
+.result-icon { font-size:18px; flex-shrink:0; }
+.result-answer { font-size:14px; color:#999; margin-bottom:6px; }
+.result-correct { font-size:14px; color:#2e7d4f; }
+.result-exp { font-size:14px; color:#888; margin-top:8px; line-height:1.6; }
+
+.restart-btn {
+  background:#ffffff; border:1px solid #ddd; color:#666;
+  padding:14px 32px; border-radius:12px; font-size:15px; font-weight:600;
+  cursor:pointer; margin-top:32px; transition:all 0.2s;
+}
+.restart-btn:hover { background:#f0f0f0; color:#0a0a0a; }
+
+/* ============ ДОП. УТИЛИТЫ ============ */
+.grid-4 { grid-template-columns:repeat(4,1fr); }
+.flow-step .action { font-size:11px; color:#e63030; margin-top:3px; }
+
+/* ACCORDION */
+.acc-wrap { margin-bottom:10px; }
+.acc-trigger { background:#f5f5f5; border:1px solid #ddd; border-radius:10px; padding:14px 20px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; transition:border-color 0.15s; user-select:none; }
+.acc-trigger:hover { border-color:#bbb; }
+.acc-trigger-label { font-size:15px; font-weight:600; }
+.acc-content { background:#fafafa; border:1px solid #ddd; border-top:none; border-radius:0 0 10px 10px; padding:16px 20px 20px; display:none; }
+.acc-content.open { display:block; }
+.acc-steps { list-style:none; counter-reset:acc; display:flex; flex-direction:column; gap:8px; }
+.acc-steps li { font-size:13px; color:#444; padding-left:22px; position:relative; line-height:1.7; counter-increment:acc; }
+.acc-steps li::before { content:counter(acc)"."; position:absolute; left:0; color:#e63030; font-weight:700; }
+
+/* PROMPT CARDS */
+.prompt-code { background:#f0f0f0; border-radius:8px; padding:14px; font-family:monospace; font-size:12px; color:#333; line-height:1.8; white-space:pre-wrap; margin-top:8px; border:1px solid #e0e0e0; }
+.prompt-label { font-size:11px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:#5d8de2; margin-bottom:6px; }
+
+/* SECTION PROGRESS */
+.sp-bar { display:flex; gap:8px; margin-top:20px; padding:12px 16px; background:#f5f5f5; border:1px solid #e8e8e8; border-radius:10px; align-items:center; flex-wrap:wrap; }
+.sp-label { font-size:11px; color:#aaa; flex-shrink:0; }
+.sp-item { display:flex; align-items:center; gap:6px; padding:5px 12px; background:#ffffff; border:1px solid #ddd; border-radius:20px; cursor:pointer; transition:all 0.15s; user-select:none; }
+.sp-item:hover { border-color:#bbb; }
+.sp-item.checked { border-color:#4a8a4a; background:#f0fff4; }
+.sp-item.checked .sp-dot { background:#4caf6e; border-color:#4caf6e; }
+.sp-item.checked .sp-text { color:#2e7d4f; }
+.sp-dot { width:8px; height:8px; border-radius:50%; border:1.5px solid #ccc; transition:all 0.15s; flex-shrink:0; }
+.sp-text { font-size:12px; color:#888; transition:color 0.15s; }
+.day-card { cursor:pointer; transition:border-color 0.2s, transform 0.15s; }
+.day-card:hover { border-color:#e63030; transform:translateY(-2px); }
+
+/* TOC LINKS */
+.toc-link { display:block; font-size:14px; color:#777; text-decoration:none; padding:10px 0; border-bottom:1px solid #eeeeee; transition:color 0.15s; }
+.toc-link:hover { color:#e63030; }
+.toc-link-accent { color:#e63030; font-weight:600; }
+.toc-link-accent:hover { color:#b00; }
+
+/* SECTION DONE BUTTON */
+.sec-done-wrap { margin-top:28px; display:flex; align-items:center; gap:14px; }
+.sec-done-btn {
+  display:inline-flex; align-items:center; gap:8px;
+  padding:9px 20px; border-radius:8px;
+  border:1.5px solid #ddd; background:#fff;
+  font-size:13px; font-weight:600; color:#aaa;
+  cursor:pointer; transition:all 0.2s; user-select:none;
+}
+.sec-done-btn:hover { border-color:#4caf6e; color:#4caf6e; }
+.sec-done-btn.done { border-color:#4caf6e; background:#f0fff4; color:#2e7d4f; }
+.sec-done-check { width:16px; height:16px; border-radius:50%; border:2px solid #ccc; flex-shrink:0; transition:all 0.2s; display:flex; align-items:center; justify-content:center; font-size:10px; }
+.sec-done-btn.done .sec-done-check { background:#4caf6e; border-color:#4caf6e; color:#fff; }
+
+/* GUIDE PROGRESS BAR (top) */
+.guide-progress-header { display:flex; align-items:center; gap:14px; margin-bottom:40px; padding:16px 20px; background:#f5f5f5; border-radius:12px; border:1px solid #e8e8e8; }
+.guide-progress-label { font-size:13px; color:#888; white-space:nowrap; }
+.guide-progress-track { flex:1; max-width:220px; height:5px; background:#e0e0e0; border-radius:3px; }
+.guide-progress-fill { height:100%; background:#4caf6e; border-radius:3px; transition:width 0.3s; }
+.guide-progress-count { font-size:13px; font-weight:700; color:#2e7d4f; white-space:nowrap; }
+</style>
+</head>
+<body>
+
+<div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+
+<div class="header">
+  <h1>Как всё<br><em>устроено</em></h1>
+  <p class="subtitle">Читай учебник → тренируйся на карточках → проходи тест. Разбор ошибок включён.</p>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('guide')">📖 Учебник</div>
+  <div class="tab" onclick="switchTab('cards')">🃏 Карточки</div>
+  <div class="tab" onclick="switchTab('quiz')">✏️ Тест</div>
+  <div class="tab" onclick="switchTab('practice')">🛠️ Практика</div>
+  <div class="tab" onclick="switchTab('projects')">🗺️ Проекты</div>
+</div>
+
+<!-- ===================== УЧЕБНИК ===================== -->
+<div class="panel active" id="panel-guide">
+<div class="guide">
+
+  <!-- ОГЛАВЛЕНИЕ -->
+  <div style="background:#f5f5f5;border:1px solid #e8e8e8;border-radius:16px;padding:28px 32px;margin-bottom:56px;">
+    <div style="font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#999;margin-bottom:20px;">Оглавление — кликни чтобы перейти</div>
+    <div style="display:grid;grid-template-rows:repeat(10,auto);grid-auto-flow:column;grid-auto-columns:1fr;gap:0;">
+      <a href="#s1" class="toc-link">1. Что такое интернет</a>
+      <a href="#s2" class="toc-link">2. Что такое сервер</a>
+      <a href="#s3" class="toc-link">3. Что такое дата-центр</a>
+      <a href="#s4" class="toc-link">4. Что такое GitHub</a>
+      <a href="#s5" class="toc-link">5. Виды хостинга</a>
+      <a href="#s6" class="toc-link">6. Страна сервера</a>
+      <a href="#s7" class="toc-link">7. Что такое деплой</a>
+      <a href="#s8" class="toc-link">8. Базы данных</a>
+      <a href="#s9" class="toc-link">9. Домен и DNS</a>
+      <a href="#s10" class="toc-link">10. Пароли и токены</a>
+      <a href="#s11" class="toc-link">11. Диагностика</a>
+      <a href="#s_langs" class="toc-link">12. Языки программирования</a>
+      <a href="#s_api" class="toc-link">13. Frontend, Backend и API</a>
+      <a href="#s_nginx" class="toc-link">14. Порты и nginx</a>
+      <a href="#s_docker" class="toc-link">15. Docker</a>
+      <a href="#s12" class="toc-link">16. Как работает ИИ</a>
+      <a href="#s13" class="toc-link">17. Claude Code изнутри</a>
+      <a href="#s_engineering" class="toc-link">18. Как работать с ИИ</a>
+      <a href="#s_engineering" class="toc-link toc-link-accent">19. От вайб-кодинга к инженерии ★</a>
+      <a href="#projects" class="toc-link">20. Карта проектов</a>
+    </div>
+  </div>
+
+  <div class="section" id="s1">
+    <div class="section-header">
+      <div class="section-num">1</div>
+      <div class="section-header-text">
+        <h2>Что такое интернет</h2>
+        <p>Совсем с нуля</p>
+      </div>
+    </div>
+    <div class="big-answer">
+      Интернет — это просто <strong>очень много компьютеров, соединённых кабелями</strong> друг с другом. Всё.<br><br>
+      Когда ты открываешь Instagram на телефоне — твой телефон отправляет сообщение другому компьютеру где-то в мире: <em>«покажи мне фотографии»</em>. Тот компьютер отвечает: <em>«вот, держи»</em>. Ты видишь ленту.<br><br>
+      Интернет — это не что-то в воздухе. Это <strong>физические кабели</strong> под землёй и под океаном плюс <strong>вышки сотовой связи</strong> для беспроводного подключения.
+    </div>
+    <div class="analogy">
+      <div class="analogy-label">Аналогия</div>
+      <p>Представь город с дорогами. По этим дорогам едут машины с посылками. Ты отправляешь письмо — машина везёт его по дороге до нужного дома. Дом отвечает — машина везёт ответ обратно.</p>
+      <p>Интернет — это дороги. Сайты — это дома. Ты — отправитель писем.</p>
+    </div>
+
+    <div class="from-project">
+      <div class="label">Что происходит когда Коля пишет /start боту Гаража</div>
+      <p>Телефон Коли → кабели интернета → серверы Telegram в Европе → твой бот на Railway в США → код на Python обрабатывает → база данных → Railway → Telegram → телефон Коли. Это занимает 100–400мс. Именно поэтому иногда бот отвечает чуть медленнее: не потому что код плохой, а потому что посылка едет через половину планеты.</p>
+    </div>
+    <div class="warning">
+      <strong>Зачем тебе это знать:</strong> когда бот «завис» — проблема может быть не в твоём коде, а где-то в этой цепочке. Railway работает? Telegram API работает? Интернет у тебя работает? Диагностика начинается с понимания что цепочка длинная.
+    </div>
+  </div>
+
+  <div class="section" id="s2">
+    <div class="section-header">
+      <div class="section-num">2</div>
+      <div class="section-header-text">
+        <h2>Что такое сервер</h2>
+        <p>Самое главное понятие</p>
+      </div>
+    </div>
+    <div class="big-answer">
+      Сервер — это <strong>обычный компьютер</strong>. Такой же как твой ноутбук — есть процессор, память, диск. Только у него нет экрана, нет клавиатуры, и он <strong>никогда не выключается</strong>.<br><br>
+      Он стоит где-то в специальном здании, подключён к быстрому интернету и ждёт запросов. Когда игрок пишет в твой бот — сообщение летит на этот компьютер. Компьютер обрабатывает и отвечает.<br><br>
+      Слово «сервер» означает «тот, кто обслуживает» — от английского serve. Он обслуживает запросы пользователей.
+    </div>
+    <div class="analogy">
+      <div class="analogy-label">Аналогия</div>
+      <p>Твой ноутбук — как ты сама дома. Можешь готовить еду, но только когда дома и не спишь.</p>
+      <p>Сервер — как повар в ресторане. Там 24 часа в сутки, принимает заказы от всех и готовит ответы. Даже когда ты спишь — он работает.</p>
+    </div>
+    <div class="from-project">
+      <div class="label">Пример из Гаража</div>
+      <p>Когда игрок пишет /start боту Гаража в 3 ночи — твой ноутбук выключен. Но сервер на Railway работает. Он получает сообщение, смотрит данные игрока в базе, и отвечает за доли секунды.</p>
+    </div>
+    <div class="grid grid-2" style="margin-top:20px;">
+      <div class="card">
+        <div class="card-icon">💻</div>
+        <h3>Твой ноутбук</h3>
+        <p>Выключается когда закрываешь крышку. Не доступен из интернета. Только ты можешь с ним работать. Для разработки — отлично. Для сайта в продакшне — не подходит.</p>
+      </div>
+      <div class="card accent">
+        <div class="card-icon">🖥️</div>
+        <h3>Сервер</h3>
+        <p>Никогда не выключается. Доступен из любой точки мира. Принимает тысячи запросов одновременно. Стоит в специальном здании. Именно здесь живут твои сайты и боты.</p>
+      </div>
+    </div>
+
+    <div style="margin-top:28px;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#999;margin-bottom:16px;">Все типы хостинга — что выбирать и когда</div>
+      <div class="grid grid-2" style="margin-bottom:8px;">
+
+        <div style="background:#f5f5f5;border:1px solid #e0e0e0;border-radius:14px;padding:22px 24px;">
+          <div style="font-size:16px;font-weight:800;margin-bottom:4px;">Статические файлы</div>
+          <div style="font-size:12px;color:#5d8de2;font-weight:700;margin-bottom:12px;text-transform:uppercase;">GitHub Pages · Netlify · Vercel</div>
+          <p style="font-size:14px;color:#444;line-height:1.7;margin-bottom:14px;">Хостинг просто отдаёт файлы посетителю — как USB-флешка в интернете. Никакой логики на сервере, только то что ты написала в HTML/CSS/JS.</p>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
+            <span class="tag tag-green">Бесплатно</span>
+            <span class="tag tag-green">Быстро</span>
+            <span class="tag tag-red">Нет базы данных</span>
+            <span class="tag tag-red">Нет бота</span>
+          </div>
+          <div style="font-size:13px;color:#555;">Когда брать: лендинг, портфолио, тренажёр без входа в аккаунт.<br><span style="color:#5d8de2;">Твой проект: poker-trainer</span></div>
+        </div>
+
+        <div style="background:#f0f7ff;border:1px solid #c0d8f5;border-radius:14px;padding:22px 24px;">
+          <div style="font-size:16px;font-weight:800;margin-bottom:4px;">Управляемая платформа <span style="font-size:12px;color:#999;font-weight:400;">(PaaS)</span></div>
+          <div style="font-size:12px;color:#5d8de2;font-weight:700;margin-bottom:12px;text-transform:uppercase;">Railway · Render · Heroku</div>
+          <p style="font-size:14px;color:#444;line-height:1.7;margin-bottom:14px;">Ты пушишь код — платформа сама разбирается как его запустить. Не надо думать про сервер, она сама ставит всё нужное и следит чтобы работало.</p>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
+            <span class="tag tag-green">Просто запустить</span>
+            <span class="tag tag-green">Есть база данных</span>
+            <span class="tag tag-red">Дороже</span>
+            <span class="tag tag-red">Серверы за рубежом</span>
+          </div>
+          <div style="font-size:13px;color:#555;">Когда брать: боты, API, сервисы — когда нужна логика на сервере и хочется запустить быстро.<br><span style="color:#5d8de2;">Твои проекты: snap-call, pride-bot, nomads-timer</span></div>
+        </div>
+
+        <div style="background:#f0fff4;border:1px solid #b8ddb8;border-radius:14px;padding:22px 24px;">
+          <div style="font-size:16px;font-weight:800;margin-bottom:4px;">Виртуальный сервер <span style="font-size:12px;color:#999;font-weight:400;">(VPS)</span></div>
+          <div style="font-size:12px;color:#3d8b3d;font-weight:700;margin-bottom:12px;text-transform:uppercase;">Яндекс Облако · Timeweb · Hetzner</div>
+          <p style="font-size:14px;color:#444;line-height:1.7;margin-bottom:14px;">Тебе дают чистый компьютер в интернете — больше ничего. Заходишь туда через терминал и сама устанавливаешь всё с нуля: Python, зависимости, автозапуск бота.</p>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
+            <span class="tag tag-green">Дешевле</span>
+            <span class="tag tag-green">Сервер в России (ЯО)</span>
+            <span class="tag tag-green">Полный контроль</span>
+            <span class="tag tag-red">Надо настраивать самой</span>
+          </div>
+          <div style="font-size:13px;color:#555;">Когда брать: когда нужен сервер в России или нужно больше контроля при меньшей цене.<br><span style="color:#3d8b3d;">Твои проекты: nomads-poker-club, garage-club-bot</span></div>
+        </div>
+
+        <div style="background:#f5f5f5;border:1px solid #e0e0e0;border-radius:14px;padding:22px 24px;">
+          <div style="font-size:16px;font-weight:800;margin-bottom:4px;">Общий хостинг <span style="font-size:12px;color:#999;font-weight:400;">(Shared)</span></div>
+          <div style="font-size:12px;color:#888;font-weight:700;margin-bottom:12px;text-transform:uppercase;">Beget · Timeweb (базовый тариф)</div>
+          <p style="font-size:14px;color:#444;line-height:1.7;margin-bottom:14px;">Один физический сервер делится между сотнями клиентов. Дёшево, но очень ограничено: нельзя поставить Python или запустить бота — только старые веб-технологии.</p>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
+            <span class="tag tag-green">Очень дёшево</span>
+            <span class="tag tag-red">Нельзя запустить бота</span>
+            <span class="tag tag-red">Устаревший стек</span>
+          </div>
+          <div style="font-size:13px;color:#555;">Когда брать: простой сайт-визитка на старых технологиях.<br><span style="color:#aaa;">Для твоих проектов — не нужен.</span></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="s3">
+    <div class="section-header">
+      <div class="section-num">3</div>
+      <div class="section-header-text">
+        <h2>Что такое дата-центр</h2>
+        <p>И почему страна сервера важна для тебя</p>
+      </div>
+    </div>
+    <div class="big-answer">
+      Дата-центр — это здание, где стоят тысячи серверов. Ты туда никогда не ходишь и не звонишь. Но <strong>каждый раз когда ты регистрируешься в Railway или Яндекс Облаке — ты выбираешь, в каком городе и стране будет жить твой бот.</strong>
+    </div>
+
+    <div class="from-project">
+      <div class="label">Как это работает в твоих проектах</div>
+      <p>Когда Коля из Москвы пишет боту Гаража — сообщение летит из России в США (Railway), там обрабатывается, и ответ летит обратно. Это занимает ~200мс вместо ~30мс если бы сервер был в Москве. Пока не критично, но если пользователей много — ощутимо.</p>
+    </div>
+
+    <div style="margin-top:20px;">
+      <table class="compare">
+        <thead><tr><th>Хостинг</th><th>Где стоит сервер</th><th>Что это значит для тебя</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Railway</td>
+            <td>США (по умолчанию)</td>
+            <td>Быстрее разворачивать, но чуть медленнее для российских пользователей. Можно выбрать регион Europe при создании сервиса.</td>
+          </tr>
+          <tr>
+            <td>Яндекс Облако</td>
+            <td>Москва, Россия</td>
+            <td>Быстро для россиян. Не заблокируют Роскомнадзором. Нужно если храните данные российских пользователей.</td>
+          </tr>
+          <tr>
+            <td>Hetzner</td>
+            <td>Германия / Финляндия</td>
+            <td>Очень дёшево (~5€/мес за сервер). Европа — не Россия, но ближе чем США. Альтернатива ЯО если не нужен российский адрес.</td>
+          </tr>
+          <tr>
+            <td>GitHub Pages / Netlify</td>
+            <td>Распределённо по всему миру (CDN)</td>
+            <td>Файлы отдаются из ближайшего к пользователю узла. Поэтому статика всегда быстрая — неважно откуда заходят.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="warning" style="margin-top:20px;">
+      <strong>Когда страна сервера имеет значение:</strong> если ты храните имена, телефоны, игровую историю российских пользователей — по закону 152-ФЗ эти данные должны лежать на сервере в России. Именно поэтому nomads-poker-club уже на ЯО.
+    </div>
+  </div>
+
+  <div class="section" id="s4">
+    <div class="section-header">
+      <div class="section-num">4</div>
+      <div class="section-header-text">
+        <h2>Что такое GitHub</h2>
+        <p>Где хранится твой код</p>
+      </div>
+    </div>
+    <div class="big-answer">
+      GitHub — это <strong>Google Диск, но для кода</strong>. Ты пишешь код на своём ноутбуке, а потом загружаешь его на GitHub. Там он хранится в облаке.<br><br>
+      Зачем это нужно:<br><br>
+      <strong>1. Резервная копия.</strong> Если ноутбук сломается — код не пропадёт.<br>
+      <strong>2. История изменений.</strong> GitHub помнит каждое изменение. Если что-то сломалось — можно вернуться к прошлой версии.<br>
+      <strong>3. Деплой.</strong> Railway берёт твой код именно с GitHub и запускает его на сервере автоматически.
+    </div>
+    <div class="analogy">
+      <div class="analogy-label">Аналогия</div>
+      <p>Ты пишешь роман в Word на ноутбуке и каждый день сохраняешь в Google Диск. GitHub — такой же Диск, только он ещё помнит каждую версию: что было вчера, позавчера, месяц назад. Когда издательство (Railway) хочет напечатать книгу — берёт последнюю версию прямо оттуда.</p>
+    </div>
+    <div class="flow">
+      <div class="flow-step"><div class="icon">✍️</div><div class="name">Пишешь код</div><div class="desc">на ноутбуке</div></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="icon">📤</div><div class="name">git push</div><div class="desc">загружаешь на GitHub</div></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="icon">📦</div><div class="name">GitHub</div><div class="desc">хранит код</div></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="icon">👀</div><div class="name">Railway замечает</div><div class="desc">новая версия!</div></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="icon">🚀</div><div class="name">Автодеплой</div><div class="desc">новая версия живёт</div></div>
+    </div>
+
+    <div style="margin-top:24px;">
+      <table class="compare">
+        <thead><tr><th>Когда</th><th>Что делаешь с GitHub</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Начинаешь новый проект</strong></td><td>Создаёшь репозиторий на github.com → копируешь команды → вставляешь в терминал. Делается один раз.</td></tr>
+          <tr><td><strong>Закончила логическую часть</strong></td><td><code>git add . → git commit -m "добавила регистрацию игроков" → git push</code>. Commit = сохранение версии. Лучше чаще, чем раз в неделю.</td></tr>
+          <tr><td><strong>Сломалось после изменений</strong></td><td><code>git log</code> — смотришь историю, <code>git revert</code> — откатываешься к рабочей версии.</td></tr>
+          <tr><td><strong>Что писать в commit message</strong></td><td>Одна фраза что именно сделала: «добавила фильтр по турнирам», «исправила ошибку регистрации». Не «fix» или «update» — это бесполезно.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section" id="s5">
+    <div class="section-header">
+      <div class="section-num">5</div>
+      <div class="section-header-text">
+        <h2>Виды хостинга</h2>
+        <p>Где можно разместить сайт или бота и чем варианты отличаются</p>
+      </div>
+    </div>
+    <div class="big-answer">
+      <strong>Хостинг</strong> — это когда ты платишь кому-то, чтобы твой сайт или бот работал на их сервере круглосуточно. Есть четыре принципиально разных варианта.
+    </div>
+    <div class="grid grid-2" style="margin-bottom:20px;">
+      <div class="card">
+        <div class="card-icon">🏠</div>
+        <h3>Статический хостинг</h3>
+        <p>Самый простой случай. У тебя просто HTML-файлы — без базы данных, без логики на сервере. Сайт просто показывает готовую страницу.</p>
+        <p style="margin-top:12px;"><strong>Примеры:</strong> Netlify, Vercel, GitHub Pages</p>
+        <p><strong>Цена:</strong> бесплатно</p>
+        <p><strong>Когда:</strong> лендинги, портфолио, статические сайты</p>
+      </div>
+      <div class="card accent">
+        <div class="card-icon">🍽️</div>
+        <h3>PaaS — готовая платформа</h3>
+        <p>Ты загружаешь код — они сами запускают его на сервере. Не надо ничего настраивать. Как готовое кафе — принёс свои рецепты, всё остальное уже есть.</p>
+        <p style="margin-top:12px;"><strong>Примеры:</strong> <span class="tag tag-red">Railway</span> Render, Heroku</p>
+        <p><strong>Цена:</strong> $5–20 в месяц</p>
+        <p><strong>Когда:</strong> боты, бэкенды — именно то, что ты делаешь</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🏗️</div>
+        <h3>VPS — голый сервер</h3>
+        <p>Тебе дают пустой компьютер в интернете. Никаких настроек. Всё сама: установи Python, настрой, запусти. Как пустое помещение — дёшево, но делай ремонт сам.</p>
+        <p style="margin-top:12px;"><strong>Примеры:</strong> <span class="tag tag-blue">Яндекс Облако</span> Hetzner, Timeweb</p>
+        <p><strong>Цена:</strong> $3–10 в месяц</p>
+        <p><strong>Когда:</strong> хочешь дешевле и больше контроля</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🏢</div>
+        <h3>Shared hosting — общий сервер</h3>
+        <p>Тысячи сайтов на одной машине. Как коммунальная квартира. Дёшево, но соседи мешают. Для Python-ботов — не подходит совсем.</p>
+        <p style="margin-top:12px;"><strong>Примеры:</strong> Beget, Reg.ru</p>
+        <p><strong>Цена:</strong> 200–500 ₽/мес</p>
+        <p><strong>Когда:</strong> WordPress-сайты. Для твоих проектов — не нужен.</p>
+      </div>
+    </div>
+    <div class="analogy">
+      <div class="analogy-label">Лучшая аналогия — из твоего курса по вайб-кодингу</div>
+      <p><strong>PaaS (Railway)</strong> — сдать одежду в прачечную. Отдал — получил чистое. Не нужно знать как работает машинка.</p>
+      <p><strong>VPS (Яндекс Облако)</strong> — купить стиральную машину. Стираешь сам, как хочешь, зато полный контроль и дешевле.</p>
+      <p><strong>Статический хостинг (Netlify)</strong> — лоток на улице. Бесплатно, но только готовую еду (HTML-файлы) продавать.</p>
+      <p><strong>Shared hosting</strong> — коммунальная квартира. Дёшево, но соседи мешают и правила — хозяина.</p>
+    </div>
+    <div class="from-project">
+      <div class="label">Твоя ситуация</div>
+      <p>Раньше ты использовала <strong>Railway (PaaS)</strong> для всех ботов — просто и удобно. Теперь переносишь Номадс и Гараж на <strong>Яндекс Облако (VPS)</strong> — сложнее, но данные хранятся в России, что важно по российскому закону.</p>
+    </div>
+  </div>
+
+  <div class="section" id="s6">
+    <div class="section-header">
+      <div class="section-num">6</div>
+      <div class="section-header-text">
+        <h2>Почему важна страна сервера</h2>
+        <p>Три причины выбирать правильно</p>
+      </div>
+    </div>
+    <div class="grid grid-3">
+      <div class="card">
+        <div class="card-icon">⚡</div>
+        <h3>Скорость</h3>
+        <p>Чем ближе сервер к пользователю — тем быстрее ответ. Если игроки Гаража в Москве, а сервер в США — каждый запрос едет через Атлантику. Для текстовых ботов разница небольшая, для видео — ощутимая.</p>
+      </div>
+      <div class="card accent">
+        <div class="card-icon">⚖️</div>
+        <h3>Законы (152-ФЗ)</h3>
+        <p>По российскому закону данные о гражданах России должны храниться на серверах в России. Нарушение — штраф и блокировка. Именно поэтому Гараж и Номадс переезжают на Яндекс Облако.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🚫</div>
+        <h3>Блокировки</h3>
+        <p>Роскомнадзор иногда блокирует иностранные IP. Railway — американская компания, её IP могут попасть под блокировку. Яндекс Облако — российское, не заблокируют.</p>
+      </div>
+    </div>
+
+    <div style="margin-top:24px;">
+      <table class="compare">
+        <thead><tr><th>Твой проект</th><th>Где сервер</th><th>Почему именно там</th></tr></thead>
+        <tbody>
+          <tr><td>garage-club-bot</td><td>Railway → ЯО</td><td>Данные игроков + нужна надёжность для русскоязычной аудитории</td></tr>
+          <tr><td>snap-call-bot + admin</td><td>Railway (США)</td><td>Нет персональных данных россиян — 152-ФЗ не требует РФ-сервера</td></tr>
+          <tr><td>nomads-poker-club</td><td>ЯО (Москва)</td><td>Уже переехал — аналогичная логика как у Гаража</td></tr>
+          <tr><td>nomads-timer-admin</td><td>Railway (США)</td><td>Это только фронт, данные игроков не хранит</td></tr>
+          <tr><td>pride-bot</td><td>Railway (США)</td><td>Международная аудитория, российский закон не применим</td></tr>
+          <tr><td>poker-trainer</td><td>Нет сервера</td><td>Статика — данных нет вообще, хранить нечего</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section" id="s7">
+    <div class="section-header">
+      <div class="section-num">7</div>
+      <div class="section-header-text">
+        <h2>Что такое деплой</h2>
+        <p>Как код попадает с ноутбука в интернет</p>
+      </div>
+    </div>
+    <div class="big-answer">
+      <strong>Деплой</strong> — это когда ты берёшь код с ноутбука и запускаешь его на сервере, чтобы он был доступен пользователям.<br><br>
+      До деплоя — сайт существует только у тебя. После деплоя — работает для всего мира.
+    </div>
+    <div class="analogy">
+      <div class="analogy-label">Аналогия</div>
+      <p>Ты написала книгу дома. Издала её — напечатала и отправила в магазины. Теперь любой может купить и прочитать. Пока книга не издана — её не существует для других. Деплой = издать книгу.</p>
+    </div>
+    <div class="flow">
+      <div class="flow-step"><div class="icon">✍️</div><div class="name">Меняешь код</div><div class="desc">у себя</div></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="icon">📤</div><div class="name">git push</div><div class="desc">на GitHub</div></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="icon">🔔</div><div class="name">Railway видит</div><div class="desc">новую версию</div></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="icon">📦</div><div class="name">Ставит библиотеки</div><div class="desc">requirements.txt</div></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="icon">▶️</div><div class="name">Запускает</div><div class="desc">python run.py</div></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="icon">✅</div><div class="name">Работает</div><div class="desc">для всех</div></div>
+    </div>
+    <div class="grid grid-3" style="margin-top:20px;">
+      <div class="card">
+        <h3>Procfile</h3>
+        <p>Говорит Railway как запускать твой проект. В Гараже написано <code>web: python run.py</code> — значит запусти файл run.py.</p>
+        <p style="margin-top:10px;font-size:13px;color:#e63030;">Обновляешь: если переименовала главный файл или изменила способ запуска.</p>
+      </div>
+      <div class="card">
+        <h3>requirements.txt</h3>
+        <p>Список всех Python-библиотек. Перед запуском Railway их устанавливает автоматически — как список ингредиентов.</p>
+        <p style="margin-top:10px;font-size:13px;color:#e63030;">Обновляешь: каждый раз когда делаешь <code>pip install новая-библиотека</code> — сразу запускай <code>pip freeze &gt; requirements.txt</code>. Если забыла — Railway упадёт с ошибкой «ModuleNotFoundError».</p>
+      </div>
+      <div class="card">
+        <h3>SSH (для VPS)</h3>
+        <p>Способ войти в удалённый сервер через терминал. Как открыть папку, но на сервере в другом городе.</p>
+        <p style="margin-top:10px;font-size:13px;color:#e63030;">Используешь: только при работе с Яндекс Облако. На Railway не нужен — там всё через браузер.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="s8">
+    <div class="section-header">
+      <div class="section-num">8</div>
+      <div class="section-header-text">
+        <h2>Что такое база данных</h2>
+        <p>Где хранятся данные пользователей</p>
+      </div>
+    </div>
+    <div class="big-answer">
+      База данных — это <strong>организованное хранилище информации</strong>. Все данные игроков Гаража — имена, результаты, рейтинг, ачивки — хранятся в базе данных.<br><br>
+      Без базы данных: каждый раз когда бот перезапускается — все данные пропадают.<br>
+      С базой данных: данные сохраняются навсегда, независимо от перезапусков.
+    </div>
+    <div class="analogy">
+      <div class="analogy-label">Аналогия</div>
+      <p>База данных — это таблица Excel, только очень большая и очень быстрая. Одна строка — один игрок: имя, телеграм-ID, очки. Бот спрашивает «кто на первом месте?» — база отвечает за миллисекунды.</p>
+    </div>
+    <div class="grid grid-3" style="margin-top:24px;">
+      <div class="card">
+        <div class="card-icon">📄</div>
+        <h3>SQLite</h3>
+        <p>Просто файл .db на диске. Удобно для разработки. <strong style="color:#e63030;">Проблема:</strong> на Railway этот файл может исчезнуть при перезапуске сервера.</p>
+        <div style="margin-top:10px;"><span class="tag tag-yellow">poker_club.db</span></div>
+      </div>
+      <div class="card accent">
+        <div class="card-icon">🗄️</div>
+        <h3>PostgreSQL</h3>
+        <p>Настоящая база данных для продакшена. Работает как отдельная программа. Надёжная, не пропадает. Стандарт для серьёзных проектов.</p>
+        <p style="margin-top:10px; color:#4caf6e; font-size:13px;">Нужно на Яндекс Облаке для Гаража</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">☁️</div>
+        <h3>Supabase</h3>
+        <p>PostgreSQL в облаке с красивым интерфейсом. Не надо самому устанавливать. Используется в твоих React-приложениях (таймеры).</p>
+        <div style="margin-top:10px;"><span class="tag tag-green">nomads-timer</span></div>
+      </div>
+    </div>
+    <div class="warning">
+      <strong>Когда переходить с SQLite на PostgreSQL:</strong> как только хоть раз потеряла данные после перезапуска Railway — это сигнал. Или до этого: как только бот пошёл в продакшн и на нём реальные пользователи. Сейчас у тебя Гараж, Номадс, Snap Call — все на SQLite. При переезде на ЯО миграция на PostgreSQL обязательна, иначе данные пропадут при каждом обновлении бота.
+    </div>
+  </div>
+
+  <div class="section" id="s9">
+    <div class="section-header">
+      <div class="section-num">9</div>
+      <div class="section-header-text">
+        <h2>Что такое домен и DNS</h2>
+        <p>Почему сайт называется красиво, а не набором цифр</p>
+      </div>
+    </div>
+    <div class="big-answer">
+      У каждого сервера есть <strong>IP-адрес</strong> — набор цифр вроде 185.34.12.67. Это его настоящий адрес.<br><br>
+      Никто не хочет запоминать цифры. Поэтому придумали <strong>домены</strong> — красивые имена вроде garage-club.ru.<br><br>
+      <strong>DNS</strong> — телефонная книга интернета. Ты пишешь «garage-club.ru» — браузер смотрит в DNS и находит IP-адрес. Когда переносишь сайт на новый сервер — меняешь в DNS одну запись. Пользователи этого не замечают.
+    </div>
+    <div class="analogy">
+      <div class="analogy-label">Аналогия</div>
+      <p>Ты знаешь кафе «Гараж». Чтобы доехать — нужен адрес. DNS — как Яндекс Карты: вводишь название, получаешь адрес улицы. IP — и есть тот адрес. Когда кафе переезжает — в Яндекс Картах обновляют адрес, гости этого не замечают.</p>
+    </div>
+    <div class="from-project">
+      <div class="label">В твоих проектах прямо сейчас</div>
+      <p><strong>Боты (Гараж, Номадс, Snap Call, Pride):</strong> домен вообще не нужен. Пользователь общается с ботом через Telegram — адреса никакого не видит.<br><br>
+      <strong>Веб-интерфейсы (snap-call-admin, nomads-timer):</strong> сейчас живут по автоматическому Railway-адресу вроде <code>snap-call-admin.up.railway.app</code>. Это нормально для рабочего инструмента. Домен нужен если хочешь красивый URL или будешь показывать клиентам.<br><br>
+      <strong>Когда купить домен:</strong> когда делаешь публичный сайт или лендинг. Для внутренних инструментов — не обязательно.</p>
+    </div>
+    <div class="grid grid-2" style="margin-top:20px;">
+      <div class="card">
+        <h3>Где купить домен</h3>
+        <p>Reg.ru, NIC.ru — для .ru<br>Namecheap, Cloudflare — для .com, .io</p>
+        <p style="margin-top:10px; color:#666; font-size:13px;">.ru — около 150 ₽/год<br>.com — около $10/год</p>
+      </div>
+      <div class="card">
+        <h3>Как привязать к серверу</h3>
+        <p>В настройках домена добавляешь <strong>A-запись</strong>: имя домена → IP-адрес сервера. Через несколько часов весь интернет знает новый адрес. Это называется «распространение DNS» — занимает от 15 минут до 24 часов.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="s10">
+    <div class="section-header">
+      <div class="section-num">10</div>
+      <div class="section-header-text">
+        <h2>Пароли и токены</h2>
+        <p>Как хранить секреты</p>
+      </div>
+    </div>
+    <div class="big-answer">
+      У каждого бота есть <strong>токен</strong> — длинный секретный ключ от Telegram. Кто знает токен — тот может управлять ботом. То же с паролями от базы данных.<br><br>
+      Эти секреты <strong>нельзя писать прямо в коде</strong> — код хранится на GitHub, а GitHub может быть публичным. Для этого придумали файл <code>.env</code>
+    </div>
+    <div class="grid grid-2">
+      <div class="card">
+        <h3>Файл .env</h3>
+        <p>Файл с секретами. Лежит у тебя на ноутбуке и на сервере. В GitHub его нет.</p>
+        <div style="background:#f0f0f0;border-radius:8px;padding:14px 16px;margin:12px 0;font-family:monospace;font-size:13px;color:#333;line-height:1.9;">
+          BOT_TOKEN=7412345678:AAFxxx<br>
+          ADMIN_IDS=123456789<br>
+          DATABASE_URL=sqlite:///poker.db
+        </div>
+      </div>
+      <div class="card">
+        <h3>Переменные на Railway</h3>
+        <p>На Railway добавляешь их вручную: открываешь проект → Variables → добавляешь каждую переменную. Railway передаёт их коду при запуске — как будто .env файл существует.</p>
+      </div>
+    </div>
+    <div class="warning">
+      <strong>Никогда:</strong> не пиши токен прямо в код — <code>token = "7412345678:AAF..."</code>. Это попадёт на GitHub и бот могут взломать.
+    </div>
+
+    <div style="margin-top:20px;">
+      <table class="compare">
+        <thead><tr><th>Когда</th><th>Что делаешь с .env и Railway Variables</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Начинаешь проект</strong></td><td>Создаёшь файл <code>.env</code> в корне, добавляешь <code>.env</code> в <code>.gitignore</code> (чтобы не попал на GitHub). Сразу же добавляешь те же переменные в Railway Variables.</td></tr>
+          <tr><td><strong>Подключаешь новый сервис</strong></td><td>Например добавила Supabase — добавляешь <code>SUPABASE_URL</code> и <code>SUPABASE_KEY</code> в <code>.env</code> и сразу в Railway Variables. Если забыла Railway — бот упадёт с ошибкой.</td></tr>
+          <tr><td><strong>Токен скомпрометирован</strong></td><td>Telegram → @BotFather → /revoke → получаешь новый токен. Меняешь в .env и в Railway Variables. Старый токен перестаёт работать немедленно.</td></tr>
+          <tr><td><strong>Деплоишь на ЯО</strong></td><td>На Яндекс Облаке нет Railway Variables — создаёшь файл <code>.env</code> прямо на сервере через терминал: <code>nano /home/user/project/.env</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section" id="s11">
+    <div class="section-header">
+      <div class="section-num">11</div>
+      <div class="section-header-text">
+        <h2>Что делать когда сломалось</h2>
+        <p>Алгоритм диагностики</p>
+      </div>
+    </div>
+    <div class="grid grid-2">
+      <div class="card">
+        <div class="card-icon">🤖</div>
+        <h3>Бот не отвечает</h3>
+        <ol style="color:#999;font-size:14px;padding-left:18px;line-height:2.2;margin-top:12px;">
+          <li>Открой Railway → проверь статус (кружок зелёный?)</li>
+          <li>Если красный — открой вкладку Logs</li>
+          <li>Найди красный текст с ошибкой — скопируй его</li>
+          <li>Вставь ошибку в ИИ — объяснит что делать</li>
+          <li>Проверь переменные — может пропал токен</li>
+        </ol>
+      </div>
+      <div class="card">
+        <div class="card-icon">🌐</div>
+        <h3>Сайт не открывается</h3>
+        <ol style="color:#999;font-size:14px;padding-left:18px;line-height:2.2;margin-top:12px;">
+          <li>Попробуй с другого устройства — может только у тебя</li>
+          <li>Проверь домен — может истёк срок оплаты</li>
+          <li>Открой Railway — запущен ли сервис</li>
+          <li>Проверь логи на ошибки</li>
+          <li>Если недавно меняла DNS — подожди до 24ч</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ЯЗЫКИ ПРОГРАММИРОВАНИЯ -->
+  <div class="section" id="s_langs">
+    <div class="section-header">
+      <div class="section-num">→</div>
+      <div class="section-header-text">
+        <h2>Языки программирования — что есть что</h2>
+        <p>Почему в твоих проектах одновременно Python, JavaScript и TypeScript</p>
+      </div>
+    </div>
+    <div class="big-answer">
+      Язык программирования — это способ написать инструкцию для компьютера. Как человеческий язык — на русском можно сказать то же самое что по-английски, просто по-другому. Разные языки существуют потому что одни лучше решают одни задачи, другие — другие.
+    </div>
+    <div class="grid grid-3" style="margin-bottom:24px;">
+      <div class="card accent">
+        <div class="card-icon">🐍</div>
+        <h3>Python</h3>
+        <p>Язык для бэкенда и ботов. Читается почти как обычный текст. Огромное количество библиотек для всего: Telegram-боты, базы данных, анализ данных.</p>
+        <p style="margin-top:10px; color:#e63030; font-size:13px;"><strong>Твои проекты:</strong> garage-club-bot, snap-call-bot, nomads-poker-club, pride_bot, mashina-v-poryadke</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🌐</div>
+        <h3>JavaScript</h3>
+        <p>Язык браузера. Единственный язык который понимает браузер — поэтому весь фронтенд (то что видит пользователь) написан на нём или на его производных.</p>
+        <p style="margin-top:10px; color:#5dade2; font-size:13px;"><strong>Твои проекты:</strong> poker-trainer (чистый JS)</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🔷</div>
+        <h3>TypeScript</h3>
+        <p>Это тот же JavaScript, только с проверкой типов. Если JavaScript — как печатать без автокорректора, то TypeScript — с умным автокорректором. Чуть сложнее, но меньше ошибок.</p>
+        <p style="margin-top:10px; color:#4caf6e; font-size:13px;"><strong>Твои проекты:</strong> snap-call-admin, nomads-timer-admin, poker-timer-garage</p>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:16px;">
+      <h3>React — это не язык, это библиотека</h3>
+      <p style="color:#999;">React — набор инструментов на JavaScript/TypeScript для построения интерфейсов. Это как конструктор Lego поверх языка. Ты не пишешь с нуля каждую кнопку — React даёт готовые блоки. Именно поэтому твои фронтенд-проекты на React быстро делаются.</p>
+      <p style="color:#999; margin-top:8px;">Vite — инструмент который собирает React-проект в финальный HTML/CSS/JS для браузера. Когда деплоишь — Vite сначала «собирает» (build), потом Railway отдаёт готовое пользователям.</p>
+    </div>
+    <div class="analogy">
+      <div class="analogy-label">Почему не один язык на всё?</div>
+      <p>Python не работает в браузере — браузеры его просто не понимают. JavaScript работает в браузере, но для сервера и ботов Python удобнее и имеет больше библиотек под задачи которые ты делаешь. Поэтому в твоих проектах: <strong>Python = сервер/бот, JavaScript/TypeScript = то что видит пользователь в браузере.</strong></p>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- FRONTEND, BACKEND, API -->
+  <div class="section" id="s_api">
+    <div class="section-header">
+      <div class="section-num">→</div>
+      <div class="section-header-text">
+        <h2>Frontend, Backend и API</h2>
+        <p>Почему snap-call-admin и snap-call-bot — два отдельных проекта, и как они общаются</p>
+      </div>
+    </div>
+    <div class="big-answer">
+      Почти все серьёзные приложения делятся на две части:<br><br>
+      <strong>Frontend</strong> — то что видит пользователь. Кнопки, страницы, анимации. Работает в браузере. В твоих проектах это React-приложения.<br><br>
+      <strong>Backend</strong> — невидимая часть. Логика, база данных, авторизация. Работает на сервере. В твоих проектах это Python + FastAPI.<br><br>
+      Они общаются через <strong>API</strong>.
+    </div>
+
+    <div class="from-project">
+      <div class="label">Пример: snap-call-admin + snap-call-bot</div>
+      <p>snap-call-admin (React) — это экран который видит администратор. Он живёт на Railway как отдельный сервис.<br>snap-call-bot (Python) — это мозг: хранит данные, обрабатывает запросы от Telegram, содержит API.<br><br>Когда администратор нажимает кнопку в snap-call-admin — фронтенд отправляет запрос к snap-call-bot через API. Бот обрабатывает и отвечает. Администратор видит результат.</p>
+    </div>
+
+    <div class="big-answer" style="margin-top:20px;">
+      <strong>API</strong> (Application Programming Interface) — это интерфейс через который две программы разговаривают друг с другом. Не человек с программой — а программа с программой.<br><br>
+      Проще: API — это меню ресторана. В меню написано что можно заказать и в каком формате. Ты (фронтенд) смотришь в меню и делаешь заказ. Кухня (бэкенд) получает заказ и возвращает еду (данные).
+    </div>
+
+    <div class="grid grid-3" style="margin-bottom:24px;">
+      <div class="card">
+        <h3>GET-запрос</h3>
+        <p>«Дай мне данные». Фронтенд просит: «покажи список игроков». Бэкенд отвечает: «вот список».</p>
+        <p style="margin-top:8px; font-family:monospace; font-size:12px; color:#4caf6e;">GET /api/players</p>
+      </div>
+      <div class="card">
+        <h3>POST-запрос</h3>
+        <p>«Прими новые данные». Фронтенд говорит: «добавь нового игрока вот с такими данными». Бэкенд сохраняет в базу.</p>
+        <p style="margin-top:8px; font-family:monospace; font-size:12px; color:#4caf6e;">POST /api/players</p>
+      </div>
+      <div class="card">
+        <h3>Ответ в формате JSON</h3>
+        <p>Данные между фронтендом и бэкендом летают в формате JSON — это просто текст в удобном структурированном виде. Браузер и сервер оба его понимают.</p>
+        <p style="margin-top:8px; font-family:monospace; font-size:12px; color:#4caf6e;">{"name": "Алексей", "rating": 1500}</p>
+      </div>
+    </div>
+
+    <div class="flow">
+      <div class="flow-step"><div class="icon">👆</div><div class="name">Нажала кнопку</div><div class="desc">в snap-call-admin</div></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="icon">📡</div><div class="name">API-запрос</div><div class="desc">POST /api/results</div></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="icon">🐍</div><div class="name">snap-call-bot</div><div class="desc">Python принял запрос</div></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="icon">💾</div><div class="name">База данных</div><div class="desc">сохранила результат</div></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="icon">✅</div><div class="name">Ответ</div><div class="desc">фронтенд показал «OK»</div></div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ПОРТ И NGINX -->
+  <div class="section" id="s_nginx">
+    <div class="section-header">
+      <div class="section-num">→</div>
+      <div class="section-header-text">
+        <h2>Порт и nginx — что за файл в Номадсе</h2>
+        <p>В nomads-poker-club есть nginx.conf — вот что это</p>
+      </div>
+    </div>
+    <div class="big-answer">
+      <strong>Порт</strong> — это как номер квартиры в доме. IP-адрес — это адрес дома (сервера). Порт — конкретная дверь внутри. На одном сервере может жить много программ, и каждая слушает на своём порту.<br><br>
+      Порт 80 — обычный HTTP. Порт 443 — HTTPS. Порт 8000 — твой FastAPI по умолчанию. Порт 5432 — PostgreSQL.
+    </div>
+    <div class="analogy">
+      <div class="analogy-label">Аналогия</div>
+      <p>Сервер — это многоквартирный дом. IP-адрес — улица и номер дома. Порт — номер квартиры. Когда браузер стучится на сервер по адресу 185.x.x.x:443 — он идёт в дом на улице 185.x.x.x, квартира 443. Там живёт HTTPS.</p>
+    </div>
+    <div class="card" style="margin-top:20px;">
+      <h3>nginx — «вахтёр» на входе в сервер</h3>
+      <p style="color:#999; margin-bottom:12px;">nginx — это программа которая стоит перед твоими приложениями и распределяет входящие запросы. В nomads-poker-club она нужна потому что на одном сервере работает и бот (Python), и веб-интерфейс, и HTTPS нужно настроить.</p>
+      <p style="color:#999;">nginx получает запрос на порту 443 (HTTPS) → смотрит: «это запрос к /api или к / ?» → отправляет к нужному приложению. Как вахтёр который направляет посетителей: «вам в бухгалтерию — направо, в IT — налево».</p>
+      <div class="warning" style="margin-top:12px;">
+        На Railway nginx не нужен — Railway сам всё это делает за тебя. nginx нужен только на VPS (Яндекс Облако) когда настраиваешь сервер вручную.
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- DOCKER -->
+  <div class="section" id="s_docker">
+    <div class="section-header">
+      <div class="section-num">→</div>
+      <div class="section-header-text">
+        <h2>Что такое Docker</h2>
+        <p>В snap-call-admin есть Dockerfile — вот что это значит</p>
+      </div>
+    </div>
+    <div class="big-answer">
+      Docker — это способ упаковать приложение вместе со всем что ему нужно для работы: операционной системой, библиотеками, настройками. Получается «контейнер» — изолированная коробка.<br><br>
+      Зачем? Чтобы приложение работало одинаково везде: на твоём ноутбуке, на сервере коллеги, на Railway. «У меня работает, у тебя не работает» — проблема которую решает Docker.
+    </div>
+    <div class="analogy">
+      <div class="analogy-label">Аналогия</div>
+      <p>Представь что ты готовишь торт. Без Docker: даёшь подруге рецепт — она купила не те ингредиенты, духовка другая, торт вышел иначе. С Docker: даёшь ей уже готовый торт в коробке — она просто открывает и ест. Всегда одинаково.</p>
+    </div>
+    <div class="warning" style="margin-top:20px;">
+      <strong>Для большинства твоих проектов Docker не нужен.</strong> Railway сам разбирается как запустить Python-бот по <code>requirements.txt</code> и <code>Procfile</code>. Dockerfile нужен только если Railway не может разобраться сам — например для React-проекта со специфической сборкой (как snap-call-admin).
+    </div>
+    <div class="grid grid-2" style="margin-top:16px;">
+      <div class="card">
+        <h3>Dockerfile</h3>
+        <p>Инструкция как собрать контейнер. Написано: какую ОС взять, что установить, какой файл запустить. Railway читает Dockerfile и знает как запустить snap-call-admin.</p>
+      </div>
+      <div class="card">
+        <h3>Когда обновлять Dockerfile</h3>
+        <p>Если добавила системную зависимость (не Python-библиотеку, а что-то на уровне ОС). Или если Railway стал падать со странными ошибками при сборке — спроси Claude: «посмотри Dockerfile, что не так».</p>
+        <p style="margin-top:8px;color:#e63030;font-size:13px;">Большинство ошибок в snap-call-admin после push — смотри в Railway Logs: Build logs, не Deploy logs.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ТОКЕНЫ И КОНТЕКСТ -->
+  <div class="section" id="s12">
+    <div class="section-header">
+      <div class="section-num">12</div>
+      <div class="section-header-text">
+        <h2>Как работает ИИ изнутри</h2>
+        <p>Токены, контекст и почему Claude иногда «забывает»</p>
+      </div>
+    </div>
+
+    <div class="big-answer">
+      Когда ты пишешь сообщение Claude — он не читает его как слова. Он видит <strong>токены</strong> — маленькие кусочки текста. Примерно 1 токен = 4 символа или ¾ слова на английском.<br><br>
+      «Привет» → 2 токена. «Расскажи как работает Railway» → ~8 токенов.<br><br>
+      Это важно знать потому что за токены платишь. Чем длиннее твой запрос и чем длиннее история диалога — тем дороже.
+    </div>
+
+    <div class="grid grid-2" style="margin-bottom:24px;">
+      <div class="card accent">
+        <div class="card-icon">🪟</div>
+        <h3>Контекстное окно</h3>
+        <p>Это рабочая память Claude. Всё что туда помещается — он видит и анализирует. Что не помещается — не видит совсем.</p>
+        <p style="margin-top:10px;">Представь: ты положила на стол 100 листов бумаги. Стол маленький — вмещает только 20. Остальные 80 — на полу, Claude их не видит.</p>
+        <p style="margin-top:10px; color:#e63030; font-size:13px;">Именно поэтому в очень длинных сессиях Claude «забывает» что было в начале.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🔮</div>
+        <h3>Как Claude генерирует ответ</h3>
+        <p>Claude не «думает» как человек. Он предсказывает следующий токен — снова и снова. Как Т9, только в миллион раз сложнее.</p>
+        <p style="margin-top:10px;">Ты написала «Что такое се...» — Claude предсказывает «рвер» как наиболее вероятное продолжение, потому что в его обучении эти слова часто стояли рядом.</p>
+        <p style="margin-top:10px; color:#666; font-size:13px;">Это объясняет почему он иногда «галлюцинирует» — предсказывает правдоподобное, но неверное.</p>
+      </div>
+    </div>
+
+    <div class="grid grid-3">
+      <div class="card">
+        <h3>Почему новый чат работает лучше</h3>
+        <p>Если диалог стал очень длинным — Claude начинает путаться. Новый чат = чистое контекстное окно. Иногда проще начать заново.</p>
+      </div>
+      <div class="card">
+        <h3>Почему CLAUDE.md так важен</h3>
+        <p>CLAUDE.md загружается в начало каждой сессии — так Claude всегда знает контекст проекта. Это обходит проблему «забывания».</p>
+      </div>
+      <div class="card">
+        <h3>Почему подробный промпт = лучший результат</h3>
+        <p>Чем больше контекста ты даёшь — тем точнее предсказание. «Сделай бота» хуже чем «сделай Telegram-бота для покерного клуба с функцией регистрации».</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- CLAUDE CODE ИЗНУТРИ -->
+  <div class="section" id="s13">
+    <div class="section-header">
+      <div class="section-num">13</div>
+      <div class="section-header-text">
+        <h2>Как работает Claude Code изнутри</h2>
+        <p>Commands, Skills, Subagents, Hooks, MCP — что это такое и зачем</p>
+      </div>
+    </div>
+
+    <div class="big-answer">
+      Ты пользуешься Claude Code каждый день, но скорее всего не знаешь что происходит когда он пишет код, деплоит или читает файлы. Вот как это устроено.
+    </div>
+
+    <div class="grid grid-2" style="margin-bottom:24px;">
+      <div class="card">
+        <div class="card-icon">💬</div>
+        <h3>Commands — /команды</h3>
+        <p>Готовый текст (промпт), который ты вызываешь через /название. Claude <strong>не знает</strong> что команды существуют — не может вызвать их сам. Ты вызываешь вручную.</p>
+        <p style="margin-top:10px; color:#666; font-size:13px;">Аналогия: шаблон в мессенджере. Не автоматизация — просто экономия набора текста.</p>
+        <p style="margin-top:10px;"><strong>Примеры:</strong> <code>/commit</code>, <code>/deploy</code>, <code>/review</code></p>
+      </div>
+      <div class="card accent">
+        <div class="card-icon">🎯</div>
+        <h3>Skills — навыки</h3>
+        <p>Набор инструкций которые Claude <strong>знает и может вызвать сам</strong>, когда видит подходящую задачу. Загружаются в контекст при старте.</p>
+        <p style="margin-top:10px; color:#666; font-size:13px;">Аналогия: ты научила коллегу делать презентации. Теперь он сам знает когда и как — не нужно каждый раз объяснять.</p>
+        <p style="margin-top:10px;"><strong>Пример:</strong> skill «деплой на Railway» — Claude сам знает последовательность шагов.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🤖</div>
+        <h3>Subagents — субагенты</h3>
+        <p>Когда задача большая — Claude запускает второго Claude в отдельном окне. Основной агент говорит: «вот задача» — субагент делает работу — возвращает только результат.</p>
+        <p style="margin-top:10px; color:#666; font-size:13px;">Аналогия: ты отправила стажёра за кофе. Тебе не нужно знать какой дорогой он шёл — только кофе в руках.</p>
+        <p style="margin-top:10px; color:#4caf6e; font-size:13px;">Плюс: экономит контекстное окно. Можно использовать более дешёвую модель для простых задач.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🔔</div>
+        <h3>Hooks — автоматические действия</h3>
+        <p>Срабатывают при определённых событиях — <strong>всегда</strong>, без «на усмотрение Claude». В отличие от CLAUDE.md, который Claude может проигнорировать.</p>
+        <p style="margin-top:10px; color:#666; font-size:13px;">Аналогия: сигнализация в квартире. Не забудет и не проигнорирует.</p>
+        <div style="margin-top:12px; font-size:13px; color:#888; line-height:1.8;">
+          <strong style="color:#aaa;">PreToolUse</strong> — до действия (может заблокировать)<br>
+          <strong style="color:#aaa;">PostToolUse</strong> — после действия<br>
+          <strong style="color:#aaa;">Stop</strong> — когда Claude заканчивает работу
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:20px;">
+      <div class="card-icon">🔌</div>
+      <h3>MCP — плагины для Claude</h3>
+      <p>MCP (Model Context Protocol) — это способ дать Claude доступ к внешним сервисам. Без MCP Claude знает только то что ты написала в чате. С MCP — может читать файлы, смотреть GitHub, открывать Figma, отправлять сообщения.</p>
+      <div class="grid grid-3" style="margin-top:16px;">
+        <div style="background:#0a0a0a; border-radius:10px; padding:14px; font-size:13px; color:#888;">
+          <div style="color:#0a0a0a; font-weight:700; margin-bottom:6px;">GitHub MCP</div>
+          Claude может читать твои репозитории, создавать коммиты, видеть pull requests
+        </div>
+        <div style="background:#0a0a0a; border-radius:10px; padding:14px; font-size:13px; color:#888;">
+          <div style="color:#0a0a0a; font-weight:700; margin-bottom:6px;">Figma MCP</div>
+          Claude может читать дизайны, копировать стили, переводить макеты в код
+        </div>
+        <div style="background:#0a0a0a; border-radius:10px; padding:14px; font-size:13px; color:#888;">
+          <div style="color:#0a0a0a; font-weight:700; margin-bottom:6px;">Google Drive MCP</div>
+          Claude может читать документы, таблицы — как у тебя сейчас настроено
+        </div>
+      </div>
+      <div class="warning" style="margin-top:16px;">
+        <strong>Минусы MCP:</strong> каждый запрос к MCP-инструменту ест токены (JSON туда-обратно). Чем больше MCP подключено — тем быстрее заполняется контекстное окно и тем дороже сессия.
+      </div>
+    </div>
+
+    <div class="analogy">
+      <div class="analogy-label">Как это всё связано</div>
+      <p><strong>Commands</strong> — ты зовёшь Claude явно: «/сделай вот это».<br>
+      <strong>Skills</strong> — Claude сам знает как делать типовые задачи.<br>
+      <strong>Subagents</strong> — Claude делегирует часть работы другому Claude.<br>
+      <strong>Hooks</strong> — автоматические проверки которые нельзя отключить.<br>
+      <strong>MCP</strong> — глаза и руки Claude во внешнем мире.</p>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">★</div>
+      <div class="section-header-text">
+        <h2>Как работать с ИИ-агентом</h2>
+        <p>Методология — как давать задачи чтобы получать результат, а не хаос</p>
+      </div>
+    </div>
+
+    <div class="big-answer">
+      <strong>Claude = архитектор. Codex = исполнитель.</strong><br><br>
+      Не проси сразу писать код. Сначала: «изучи проект, найди нужные файлы, ничего не меняй, составь карту». Claude сильнее всего именно на этапе анализа больших кусков проекта. Когда план готов — отдай реализацию Codex или попроси Claude внести конкретные изменения.
+    </div>
+
+    <h3 style="font-size:20px;margin:28px 0 16px;">Обязательный цикл для любой задачи</h3>
+    <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:32px;">
+      <div class="practice-step">
+        <div class="ps-num">1</div>
+        <div class="ps-body">
+          <div class="ps-title">Анализ</div>
+          <div class="ps-desc">«Найди где в проекте реализована логика [регистрации / турниров / рейтинга]. Ничего не меняй.»</div>
+        </div>
+      </div>
+      <div class="practice-step">
+        <div class="ps-num">2</div>
+        <div class="ps-body">
+          <div class="ps-title">План</div>
+          <div class="ps-desc">«Предложи минимальный план изменений. Укажи какие файлы затронет. Код пока не меняй.»</div>
+        </div>
+      </div>
+      <div class="practice-step">
+        <div class="ps-num">3</div>
+        <div class="ps-body">
+          <div class="ps-title">Код</div>
+          <div class="ps-desc">«Ок, внеси изменения по плану. Меняй только эти файлы. Не трогай архитектуру.»</div>
+        </div>
+      </div>
+      <div class="practice-step">
+        <div class="ps-num">4</div>
+        <div class="ps-body">
+          <div class="ps-title">Проверка</div>
+          <div class="ps-desc">«Найди потенциальные баги. Проведи ревью своего решения. Что мне проверить руками?»</div>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="font-size:20px;margin:0 0 16px;">Плохой запрос vs хороший запрос</h3>
+    <div class="grid grid-2" style="margin-bottom:28px;">
+      <div class="card" style="border-color:#5a1a1a;">
+        <h3 style="color:#e63030;">Плохо</h3>
+        <div class="prompt-code" style="margin-top:10px;">Сделай лист ожидания.</div>
+        <p style="margin-top:12px;font-size:13px;color:#777;">Claude не знает что уже есть в проекте, начинает с нуля или ломает существующую логику.</p>
+      </div>
+      <div class="card" style="border-color:#1e5a1e;">
+        <h3 style="color:#4caf6e;">Хорошо</h3>
+        <div class="prompt-code" style="margin-top:10px;">Изучи текущую систему регистрации игроков.
+
+Нужно добавить лист ожидания:
+- если мест нет → игрок в waitlist
+- при освобождении места → автоматически переводится
+- статус виден в профиле
+
+Ничего не меняй. Сначала покажи план реализации.</div>
+      </div>
+    </div>
+
+    <div class="warning">
+      <strong>Самая полезная команда когда Claude начинает тупить:</strong><br>
+      «Остановись. Кратко опиши: что ты понял, что собираешься сделать, какие файлы будешь менять.»<br><br>
+      Это резко снижает количество странных решений. Claude как бы «перезагружает» своё понимание задачи.
+    </div>
+
+    <h3 style="font-size:20px;margin:28px 0 16px;">CLAUDE.md — карта проекта для ИИ</h3>
+
+    <div class="warning" style="margin-bottom:20px;">
+      <strong>Главное что надо знать:</strong> CLAUDE.md не создаётся сам. Ты создаёшь его один раз когда начинаешь проект, и обновляешь каждый раз когда что-то меняется в структуре или правилах. Без него Claude Code каждый раз начинает с нуля и не знает контекст твоего проекта.
+    </div>
+
+    <table class="compare" style="margin-bottom:20px;">
+      <thead><tr><th>Когда</th><th>Что делаешь</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Начинаешь новый проект</strong></td><td>Создаёшь CLAUDE.md в корне — описываешь стек, структуру папок, правила. Можно попросить Claude Code: «создай CLAUDE.md для этого проекта».</td></tr>
+        <tr><td><strong>Переехала на другой хостинг</strong></td><td>Обновляешь строку Hosting: и добавляешь правила деплоя для нового места.</td></tr>
+        <tr><td><strong>Добавила новый модуль/папку</strong></td><td>Добавляешь в секцию «Ключевые папки» — иначе Claude не найдёт новый код.</td></tr>
+        <tr><td><strong>Обожглась на чём-то</strong></td><td>Добавляешь в «Правила»: «не трогать файл X», «всегда проверять Y перед деплоем». Это работает как долгосрочная память.</td></tr>
+        <tr><td><strong>Сменила инструмент</strong></td><td>AGENTS.md — для Codex (OpenAI). Если работаешь только с Claude — нужен только CLAUDE.md.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="big-answer" style="font-size:14px;">
+      <strong>Шаблон — скопируй и заполни под каждый проект:</strong><br><br>
+      <code style="display:block;white-space:pre;line-height:1.9;font-size:13px;"># Проект: [название]
+
+## Стек
+- Язык: Python / TypeScript
+- Фреймворк: aiogram / React
+- База данных: SQLite / PostgreSQL / Supabase
+- Хостинг: Railway / Яндекс Облако
+
+## Структура папок
+- /bot — [что здесь лежит]
+- /api — [что здесь лежит]
+
+## Нельзя
+- Не переписывать с нуля — только точечные правки
+- Не трогать .env и секреты
+- Не пушить в main без моего подтверждения
+- Сначала план — потом код
+
+## Как работать со мной
+1. Сначала прочитай код и пойми что уже есть
+2. Объясни проблему простыми словами
+3. Предложи минимальное решение
+4. Покажи что мне проверить после изменений</code>
+    </div>
+
+    <h3 style="font-size:20px;margin:28px 0 16px;">Шпаргалка: команды Claude Code</h3>
+    <div class="grid grid-2">
+      <div class="card" style="font-family:monospace;">
+        <h3 style="font-family:sans-serif;margin-bottom:14px;">Главные команды</h3>
+        <div class="cmd-line"><span class="cmd-text">/commit</span><span class="cmd-desc">git commit с описанием + push</span></div>
+        <div class="cmd-line"><span class="cmd-text">/check</span><span class="cmd-desc">проверить код на ошибки</span></div>
+        <div class="cmd-line"><span class="cmd-text">/context</span><span class="cmd-desc">сколько токенов использовано</span></div>
+        <div class="cmd-line"><span class="cmd-text">/clear</span><span class="cmd-desc">начать с чистого контекста</span></div>
+        <div class="cmd-line"><span class="cmd-text">/compact</span><span class="cmd-desc">сжать длинную сессию</span></div>
+      </div>
+      <div class="card" style="font-family:monospace;">
+        <h3 style="font-family:sans-serif;margin-bottom:14px;">Горячие клавиши</h3>
+        <div class="cmd-line"><span class="cmd-text">Option + Enter</span><span class="cmd-desc">новая строка без отправки</span></div>
+        <div class="cmd-line"><span class="cmd-text">Ctrl + C</span><span class="cmd-desc">остановить выполнение</span></div>
+        <div class="cmd-line"><span class="cmd-text">Tab</span><span class="cmd-desc">изменить команду перед запуском</span></div>
+        <div class="cmd-line"><span class="cmd-text">Esc</span><span class="cmd-desc">отменить</span></div>
+      </div>
+    </div>
+
+    <div class="from-project" style="margin-top:20px;">
+      <div class="label">Лайфхак с русскими папками</div>
+      <p>Чтобы зайти в папку «мои проекты» через терминал — используй звёздочку: <code>cd мои*</code><br>
+      Звёздочка заменяет любые символы. Без неё терминал не находит папки с пробелами и русскими буквами.</p>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="section" id="s_engineering">
+    <div class="section-header">
+      <div class="section-num">★★</div>
+      <div class="section-header-text">
+        <h2>От вайб-кодинга к инженерии</h2>
+        <p>Почему «попроси ИИ написать код» — это только 10% разработки</p>
+      </div>
+    </div>
+
+    <div class="big-answer">
+      <strong>Главная проблема вайб-кодинга:</strong> ты думаешь что написание кода — это и есть вся разработка.<br><br>
+      На самом деле написание кода — это один из восьми этапов. Остальные семь вайб-кодеры пропускают — и потом застревают в бесконечном «почини → сломай → почини» по кругу. Это и есть хомячье колесо.
+    </div>
+
+    <h3 style="font-size:20px;margin:28px 0 16px;">8 этапов правильной разработки (SDLC)</h3>
+    <div class="grid grid-2" style="margin-bottom:28px;">
+      <div class="card">
+        <h3>1. Требования</h3>
+        <p>Что именно нужно сделать? Для кого? Какую проблему решаем? Вайб-кодеры пропускают этот шаг и потом переделывают несколько раз.</p>
+      </div>
+      <div class="card">
+        <h3>2. Проектирование</h3>
+        <p>Как это устроено? Где какой файл? Как компоненты общаются? Нарисуй на бумаге — потом объясни ИИ. Не наоборот.</p>
+      </div>
+      <div class="card accent">
+        <h3>3. Код</h3>
+        <p>Только здесь ИИ пишет код. Предыдущие два шага — твои. Если пропустила 1 и 2 — ИИ придумает за тебя что ему вздумается.</p>
+      </div>
+      <div class="card">
+        <h3>4. Проверка</h3>
+        <p>Руками проверить что работает. Проверить краевые случаи: а что если поле пустое? А если пользователь нажал дважды?</p>
+      </div>
+      <div class="card">
+        <h3>5. Безопасность</h3>
+        <p>Токены в .env? Данные пользователей защищены? На эту тему — отдельный раздел в Практике.</p>
+      </div>
+      <div class="card">
+        <h3>6. Доработка</h3>
+        <p>Убрать лишнее. Ускорить медленное. Не делать это до шага 4 — иначе оптимизируешь то что потом выбросишь.</p>
+      </div>
+      <div class="card">
+        <h3>7. Выпуск (деплой)</h3>
+        <p>Только сейчас — git push. После чеклиста из раздела Практика 7.</p>
+      </div>
+      <div class="card">
+        <h3>8. Поддержка</h3>
+        <p>Мониторинг (UptimeRobot), логи, реакция на проблемы. Проект живёт после деплоя.</p>
+      </div>
+    </div>
+
+    <h3 style="font-size:20px;margin:0 0 16px;">Спецификация — когда писать и зачем</h3>
+
+    <div style="margin-bottom:20px;">
+      <table class="compare">
+        <thead><tr><th>Когда садишься писать спек</th><th>Как это выглядит</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Начинаешь новую фичу</strong></td><td>Прежде чем открыть Claude — пишешь 3-5 строк: что должно работать, что НЕ должно, как проверишь. Занимает 5 минут, экономит час переделок.</td></tr>
+          <tr><td><strong>Клиент/ты сама не уверена что хочешь</strong></td><td>Пишешь спек чтобы договориться с собой. Если спек не получается написать — значит задача ещё не понятна, код писать рано.</td></tr>
+          <tr><td><strong>Задача большая и непонятно с чего начать</strong></td><td>Спек разбивает её на вертикальные срезы. Каждый срез — отдельная маленькая задача с понятным результатом.</td></tr>
+          <tr><td><strong>ИИ делает не то в третий раз</strong></td><td>Стоп. Пиши спек. Проблема не в ИИ — в том что задача нечёткая.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="big-answer" style="margin-bottom:20px;">
+      <strong>Формат спека — три вопроса:</strong><br><br>
+      <strong>1. Что делает эта функция?</strong> Одно предложение.<br>
+      <strong>2. Что именно происходит?</strong> Шаги по логике.<br>
+      <strong>3. Как понять что готово?</strong> Definition of Done.
+    </div>
+    <div class="grid grid-2" style="margin-bottom:28px;">
+      <div class="card" style="border-color:#5a1a1a;">
+        <h3 style="color:#e63030;">Без спецификации</h3>
+        <div class="prompt-code" style="margin-top:10px;">Добавь лист ожидания в бот Гаража.</div>
+        <p style="margin-top:10px;font-size:13px;color:#777;">ИИ придумает свою версию. Потом ты скажешь «не то» и будешь переделывать трижды.</p>
+      </div>
+      <div class="card" style="border-color:#1e5a1e;">
+        <h3 style="color:#4caf6e;">Со спецификацией</h3>
+        <div class="prompt-code" style="margin-top:10px;">Функция: лист ожидания для игры.
+
+Логика:
+- мест нет → игрок попадает в waitlist
+- место освободилось → автоматически переводится
+- в профиле виден статус: "в листе / записан"
+
+Готово когда:
+- кнопка "Записаться" работает при полном столе
+- в /profile виден статус
+- при переводе приходит уведомление</div>
+        <p style="margin-top:10px;font-size:13px;color:#777;">ИИ сделает именно это. Один раз.</p>
+      </div>
+    </div>
+
+    <h3 style="font-size:20px;margin:0 0 16px;">Vertical slices — рабочий кусок через все слои</h3>
+    <div class="big-answer" style="margin-bottom:20px;">
+      Не строй бот слоями («сначала сделаю все кнопки, потом базу, потом логику»). <strong>Делай вертикальные срезы</strong> — одну полностью рабочую функцию через все слои сразу.<br><br>
+      Пример: не «сначала все кнопки меню», а «сначала кнопка Записаться — от нажатия до записи в базу до ответа пользователю». Готово полностью. Потом следующая кнопка.
+    </div>
+    <div class="analogy">
+      <div class="analogy-label">Почему это важно</div>
+      <p>Если строишь слоями — у тебя долго нет ничего работающего, трудно проверить, ИИ теряет контекст. Если вертикальными срезами — каждый кусок можно сразу потестировать, показать клиенту, найти проблемы до того как налепил 10 похожих.</p>
+    </div>
+
+    <h3 style="font-size:20px;margin:28px 0 16px;">Definition of Done — как понять что готово</h3>
+    <div class="big-answer" style="margin-bottom:20px;">
+      У каждой задачи должны быть <strong>чёткие критерии готовности</strong>. Иначе «почти готово» превращается в бесконечные правки.
+    </div>
+    <div class="from-project">
+      <div class="label">Пример Definition of Done для формы регистрации в боте</div>
+      <p>
+        ✓ Кнопка «Записаться» работает<br>
+        ✓ Работает на тест-боте (не только локально)<br>
+        ✓ Если игрок уже записан — показывает «ты уже в списке», не добавляет дважды<br>
+        ✓ После перезапуска бота данные сохранились (база работает)<br>
+        ✓ Нет токенов в коде (.env чистый)
+      </p>
+    </div>
+
+    <h3 style="font-size:20px;margin:28px 0 16px;">Lifecycle одной фичи — 10 шагов</h3>
+    <div class="big-answer" style="margin-bottom:16px;font-size:15px;">
+      Каждая новая функция в проекте должна пройти эти 10 шагов. Не прыгай сразу к шагу 5.
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:32px;">
+      <div class="practice-step"><div class="ps-num">1</div><div class="ps-body"><div class="ps-title">Проверка контекста</div><div class="ps-desc">Прочитай CLAUDE.md, изучи структуру проекта. Убедись что понимаешь куда вписывается новая функция.</div></div></div>
+      <div class="practice-step"><div class="ps-num">2</div><div class="ps-body"><div class="ps-title">Определение границ</div><div class="ps-desc">Какие файлы могут измениться? Что трогать нельзя? Напиши это явно перед тем как просить ИИ.</div></div></div>
+      <div class="practice-step"><div class="ps-num">3</div><div class="ps-body"><div class="ps-title">Планирование</div><div class="ps-desc">Попроси ИИ предложить план — не код. Проверь что план имеет смысл.</div></div></div>
+      <div class="practice-step"><div class="ps-num">4</div><div class="ps-body"><div class="ps-title">Выявление компонентов</div><div class="ps-desc">Какие части системы затронет? База данных? API? Интерфейс? Перечисли явно.</div></div></div>
+      <div class="practice-step"><div class="ps-num">5</div><div class="ps-body"><div class="ps-title">Реализация</div><div class="ps-desc">Только здесь ИИ пишет код. По согласованному плану. Меняет только оговоренные файлы.</div></div></div>
+      <div class="practice-step"><div class="ps-num">6</div><div class="ps-body"><div class="ps-title">Верификация</div><div class="ps-desc">Проверь что сделал ИИ — прочитай diff. Не просто «хорошо», а реально понимая что изменилось.</div></div></div>
+      <div class="practice-step"><div class="ps-num">7</div><div class="ps-body"><div class="ps-title">Тестирование</div><div class="ps-desc">Руками проверить основной сценарий + крайние случаи (пустое поле, двойное нажатие, нет данных).</div></div></div>
+      <div class="practice-step"><div class="ps-num">8</div><div class="ps-body"><div class="ps-title">Ревью</div><div class="ps-desc">Попроси ИИ: «найди потенциальные проблемы в том что только что написал». Свежий взгляд на свой же код.</div></div></div>
+      <div class="practice-step"><div class="ps-num">9</div><div class="ps-body"><div class="ps-title">Документирование</div><div class="ps-desc">Обновить CLAUDE.md: что добавила, как работает, что нельзя трогать.</div></div></div>
+      <div class="practice-step"><div class="ps-num">10</div><div class="ps-body"><div class="ps-title">Закрытие</div><div class="ps-desc">Definition of Done выполнен? Тест-бот работает? Деплой по чеклисту. Только теперь — готово.</div></div></div>
+    </div>
+
+    <h3 style="font-size:20px;margin:0 0 16px;">Понятия которые стоит знать</h3>
+    <div class="grid grid-3" style="margin-bottom:32px;">
+      <div class="card">
+        <h3>MVC</h3>
+        <p><strong>Model</strong> — хранит данные и правила (база данных, логика).<br><strong>View</strong> — отображает интерфейс (кнопки, текст).<br><strong>Controller</strong> — координирует: получил запрос → обратился к Model → вернул View.</p>
+        <p style="margin-top:10px;font-size:13px;color:#666;">В Гараже: aiogram кнопки = View, SQLite = Model, Python-хендлеры = Controller.</p>
+      </div>
+      <div class="card">
+        <h3>DTO</h3>
+        <p>Data Transfer Object — описание формата данных между частями системы. Как конверт с адресом: все знают что внутри и в каком порядке.</p>
+        <p style="margin-top:10px;font-size:13px;color:#666;">Пример: {user_id, game_id, status} — фронт и бэк договорились что именно передавать.</p>
+      </div>
+      <div class="card">
+        <h3>Zod (валидация)</h3>
+        <p>Библиотека для проверки данных в реальном времени работы приложения. Гарантирует что пришедшие данные имеют правильную структуру — даже если TypeScript не ловит.</p>
+        <p style="margin-top:10px;font-size:13px;color:#666;">В Python-ботах — аналог Pydantic. В React — Zod.</p>
+      </div>
+    </div>
+
+    <h3 style="font-size:20px;margin:0 0 16px;">Все 40 правил — по группам</h3>
+
+    <div class="acc-wrap">
+      <div class="acc-trigger" onclick="toggleAcc(this)">
+        <div class="acc-trigger-label">📋 Прежде чем писать код (правила 1–9)</div><span>▼</span>
+      </div>
+      <div class="acc-content">
+        <ol class="acc-steps">
+          <li><strong>Начинай с задачи продукта, не с кода</strong> — «нужно понять, что именно мы строим, для кого и какую проблему решаем» перед написанием кода.</li>
+          <li><strong>Сначала собери требования</strong> — определи пользователей, сценарии, ограничения и критерии успеха.</li>
+          <li><strong>Фиксируй требования в документе</strong> — не держи их только в голове или в переписке.</li>
+          <li><strong>Используй spec-driven подход</strong> — спецификация должна предшествовать коду, объясняя задачу и ограничения.</li>
+          <li><strong>Не проси AI сделать всё приложение сразу</strong> — большие задачи приводят к хаосу; разбивай на управляемые части.</li>
+          <li><strong>Работай vertical slice'ами</strong> — маленькая фича, сделанная от начала до конца через все слои продукта.</li>
+          <li><strong>Не строй огромный фундамент до проверки гипотезы</strong> — MVP должен проверить базовый сценарий, не реализовать всё.</li>
+          <li><strong>Но даже MVP не должен быть хаотичной помойкой</strong> — быстро не значит без структуры.</li>
+          <li><strong>Перед кодом сделай архитектурный документ</strong> — опиши структуру системы, её части и ответственность каждой.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="acc-wrap">
+      <div class="acc-trigger" onclick="toggleAcc(this)">
+        <div class="acc-trigger-label">⚙️ Процесс разработки (правила 10–21)</div><span>▼</span>
+      </div>
+      <div class="acc-content">
+        <ol class="acc-steps" style="counter-reset:acc 9;">
+          <li><strong>Разделяй ответственность компонентов</strong> — каждая часть отвечает за свою функцию, не смешивай уровни.</li>
+          <li><strong>Объясняй AI архитектурные границы</strong> — явно указывай куда класть код и какие части не трогать.</li>
+          <li><strong>Используй lifecycle для каждой фичи</strong> — фича не должна начинаться и заканчиваться генерацией кода, а пройти полный цикл.</li>
+          <li><strong>Не разрешай AI писать код до плана</strong> — сначала попроси показать понимание и план, затем код.</li>
+          <li><strong>Вводи Definition of Done</strong> — список условий при которых задача считается готовой.</li>
+          <li><strong>Не доверяй фразе «готово»</strong> — проверь результат по критериям, не верь просто утверждениям.</li>
+          <li><strong>Используй FSM-логику: не перескакивай через этапы</strong> — процесс должен двигаться последовательно.</li>
+          <li><strong>Держи AI в одном режиме за раз</strong> — не проси одновременно быть аналитиком, архитектором и разработчиком.</li>
+          <li><strong>Всё, что можно автоматизировать — не отдавай на усмотрение AI</strong> — запустить проверку лучше, чем просить проверить.</li>
+          <li><strong>Проси AI объяснять изменения</strong> — получи описание: что изменено, зачем и какие риски.</li>
+          <li><strong>Ограничивай зону изменений</strong> — не меняй авторизацию, роутинг и структуру базы без отдельного согласования.</li>
+          <li><strong>Не давай AI «рефакторить всё» без причины</strong> — рефакторинг должен решать конкретную проблему с чёткими границами.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="acc-wrap">
+      <div class="acc-trigger" onclick="toggleAcc(this)">
+        <div class="acc-trigger-label">🗄️ Данные и валидация (правила 22–25)</div><span>▼</span>
+      </div>
+      <div class="acc-content">
+        <ol class="acc-steps" style="counter-reset:acc 21;">
+          <li><strong>Данные должны иметь контракт</strong> — DTO описывает форму передаваемых данных, защищая от несогласованности.</li>
+          <li><strong>Валидируй входящие данные</strong> — нельзя доверять данным от пользователя, фронтенда или внешнего API.</li>
+          <li><strong>Используй zod или похожие схемы</strong> — инструменты для проверки структуры данных во время работы приложения.</li>
+          <li><strong>Не доверяй даже своему фронтенду</strong> — сервер должен повторно валидировать данные от клиента.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="acc-wrap">
+      <div class="acc-trigger" onclick="toggleAcc(this)">
+        <div class="acc-trigger-label">🔐 Безопасность (правила 26–32)</div><span>▼</span>
+      </div>
+      <div class="acc-content">
+        <ol class="acc-steps" style="counter-reset:acc 25;">
+          <li><strong>Секреты не должны попадать в код</strong> — API-ключи, токены, пароли нельзя хранить в коде и коммитить на GitHub.</li>
+          <li><strong>Не отправляй реальные секреты в AI-чат</strong> — давай структуру, но не настоящие ключи и пароли.</li>
+          <li><strong>Не пиши свою криптографию и авторизацию</strong> — используй проверенные решения: Supabase Auth, Firebase, Clerk.</li>
+          <li><strong>Включай базовую безопасность с самого начала</strong> — валидация, управление доступами важны даже на MVP.</li>
+          <li><strong>Оцени риск по трём осям</strong> — какая поверхность атаки, какой возможный ущерб, какова вероятность атаки.</li>
+          <li><strong>Отделяй devsec от prodsec</strong> — безопасность разработки (токены, доступы) отличается от безопасности продакшена.</li>
+          <li><strong>Не выводи критичные продукты без аудита</strong> — платежи, медицина, финансы требуют отдельной инженерной проверки.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="acc-wrap">
+      <div class="acc-trigger" onclick="toggleAcc(this)">
+        <div class="acc-trigger-label">📊 После деплоя и в долгую (правила 33–40)</div><span>▼</span>
+      </div>
+      <div class="acc-content">
+        <ol class="acc-steps" style="counter-reset:acc 32;">
+          <li><strong>Делай логи и мониторинг хотя бы на базовом уровне</strong> — нужно понимать что происходит в продукте после релиза.</li>
+          <li><strong>Разделяй «работает у меня» и «готово для пользователей»</strong> — локальный запуск не гарантирует готовность продакшена.</li>
+          <li><strong>Документируй решения по ходу работы</strong> — если решила что статусы могут быть только определённые, запиши это.</li>
+          <li><strong>После каждой фичи обновляй контекст проекта</strong> — изменения в архитектуре, API и структуре данных должны быть зафиксированы.</li>
+          <li><strong>Проси AI явно отмечать сомнительные места</strong> — «не придумывай» решения; перечисли вопросы и предположения.</li>
+          <li><strong>Не принимай архитектурные решения только потому что AI предложил</strong> — проверяй целесообразность, цену и альтернативы.</li>
+          <li><strong>Используй AI как усилитель компетенции, а не замену ответственности</strong> — ответственность за продукт остаётся на тебе.</li>
+          <li><strong>Думай не только о создании, но и о сопровождении</strong> — если завтра придёт другой разработчик, он должен понять проект.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="section" id="projects">
+    <div class="section-header">
+      <div class="section-num">★</div>
+      <div class="section-header-text">
+        <h2>Мои проекты — карта</h2>
+        <p>Что есть, на чём работает, где живёт</p>
+      </div>
+    </div>
+    <div class="grid grid-3">
+      <div class="project-card">
+        <h4>garage-club-bot</h4>
+        <p class="project-desc">Бот + мини-приложение для покерного клуба Garage. Регистрация, расписание, рейтинг, ачивки.</p>
+        <span class="tag tag-blue">Python</span><span class="tag tag-blue">FastAPI</span><span class="tag tag-yellow">SQLite ⚠️</span><span class="tag tag-red">Railway → ЯО</span>
+      </div>
+      <div class="project-card">
+        <h4>nomads-poker-club</h4>
+        <p class="project-desc">Аналогичный бот для Nomads.</p>
+        <span class="tag tag-blue">Python</span><span class="tag tag-blue">FastAPI</span><span class="tag tag-yellow">SQLite ⚠️</span><span class="tag tag-green">Яндекс Облако ✓</span>
+      </div>
+      <div class="project-card">
+        <h4>snap-call-bot</h4>
+        <p class="project-desc">Telegram-бот. Бэкенд часть.</p>
+        <span class="tag tag-blue">Python</span><span class="tag tag-blue">FastAPI</span><span class="tag tag-yellow">SQLite ⚠️</span><span class="tag tag-red">Railway</span>
+      </div>
+      <div class="project-card">
+        <h4>snap-call-admin</h4>
+        <p class="project-desc">Веб-интерфейс для snap-call. Фронтенд часть.</p>
+        <span class="tag tag-green">React</span><span class="tag tag-green">TypeScript</span><span class="tag tag-gray">Docker</span><span class="tag tag-red">Railway</span>
+      </div>
+      <div class="project-card">
+        <h4>nomads-timer-admin</h4>
+        <p class="project-desc">Таймер для покерных турниров Nomads.</p>
+        <span class="tag tag-green">React</span><span class="tag tag-green">Supabase</span><span class="tag tag-red">Railway</span>
+      </div>
+      <div class="project-card">
+        <h4>poker-timer-garage</h4>
+        <p class="project-desc">Таймер для Garage.</p>
+        <span class="tag tag-green">React</span><span class="tag tag-green">Supabase</span><span class="tag tag-gray">Нет деплоя</span>
+      </div>
+      <div class="project-card">
+        <h4>pride_bot</h4>
+        <p class="project-desc">Бот для покерного клуба Pride.</p>
+        <span class="tag tag-blue">Python</span><span class="tag tag-yellow">SQLite ⚠️</span><span class="tag tag-red">Railway</span>
+      </div>
+      <div class="project-card">
+        <h4>poker-trainer</h4>
+        <p class="project-desc">Тренажёр покерных раздач. Нет сервера — только HTML файлы.</p>
+        <span class="tag tag-green">HTML/CSS/JS</span><span class="tag tag-gray">Статика</span>
+      </div>
+      <div class="project-card">
+        <h4>mashina-v-poryadke</h4>
+        <p class="project-desc">Приложение для автомобильного сервиса.</p>
+        <span class="tag tag-blue">Python Flask</span><span class="tag tag-yellow">SQLite</span><span class="tag tag-gray">Нет деплоя</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ===================== КАРТОЧКИ ===================== -->
+<div class="panel" id="panel-cards">
+<div class="cards-panel">
+  <h2>Карточки</h2>
+  <p class="subtitle">Нажми на карточку — увидишь ответ. Листай стрелками.</p>
+
+  <div class="flashcard-container">
+    <div class="flashcard-progress-text" id="fc-progress">Карточка 1 из 20</div>
+
+    <div class="flashcard-scene" onclick="flipCard()">
+      <div class="flashcard" id="flashcard">
+        <div class="flashcard-face flashcard-front">
+          <div class="flashcard-label">Вопрос</div>
+          <div class="flashcard-question" id="fc-question">Что такое сервер?</div>
+          <div class="flashcard-hint">нажми чтобы перевернуть</div>
+        </div>
+        <div class="flashcard-face flashcard-back">
+          <div class="flashcard-label">Ответ</div>
+          <div class="flashcard-answer" id="fc-answer">Обычный компьютер, который никогда не выключается, стоит в специальном здании и подключён к интернету. Он принимает запросы от пользователей и отвечает на них.</div>
+          <div class="flashcard-hint">нажми чтобы перевернуть обратно</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fc-dots" id="fc-dots"></div>
+
+    <div class="flashcard-controls">
+      <button class="fc-btn" onclick="prevCard()">← Назад</button>
+      <button class="fc-btn primary" onclick="nextCard()">Вперёд →</button>
+    </div>
+
+    <!-- AI Q&A -->
+    <div class="fc-qa">
+      <div class="fc-qa-header">
+        <span>Есть вопрос по этой карточке?</span>
+        <button class="fc-key-btn" onclick="promptApiKey()" id="fc-key-status">🔑 Добавить API ключ</button>
+      </div>
+      <div class="fc-qa-input-row">
+        <input
+          type="text"
+          class="fc-qa-input"
+          id="fc-qa-input"
+          placeholder="Например: а как именно Railway узнаёт что я задеплоила?"
+          onkeydown="if(event.key==='Enter') askAI()"
+        />
+        <button class="fc-qa-send" onclick="askAI()" id="fc-qa-send-btn">Спросить</button>
+      </div>
+      <div class="fc-qa-answer" id="fc-qa-answer"></div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- ===================== ПРАКТИКА ===================== -->
+<div class="panel" id="panel-practice">
+<div class="guide">
+
+  <!-- GITHUB -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">1</div>
+      <div class="section-header-text">
+        <h2>GitHub — как пользоваться руками</h2>
+        <p>Что делать от начала до конца</p>
+      </div>
+    </div>
+
+    <div class="big-answer">
+      GitHub — это где хранится твой код. Ты работаешь локально на ноутбуке, а потом <strong>пушишь</strong> (отправляешь) изменения на GitHub. Railway смотрит на GitHub и автоматически обновляет бота.
+    </div>
+
+    <h3 style="font-size:20px;margin:28px 0 16px;">Как выглядит работа с GitHub каждый день</h3>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div class="practice-step">
+        <div class="ps-num">1</div>
+        <div class="ps-body">
+          <div class="ps-title">Поменяла код на ноутбуке</div>
+          <div class="ps-desc">ИИ написал новую функцию, ты проверила что работает локально</div>
+        </div>
+      </div>
+      <div class="practice-step">
+        <div class="ps-num">2</div>
+        <div class="ps-body">
+          <div class="ps-title">git add . — добавить изменения</div>
+          <div class="ps-desc">Говоришь git: «вот эти файлы я хочу сохранить»</div>
+          <div class="ps-cmd">git add .</div>
+        </div>
+      </div>
+      <div class="practice-step">
+        <div class="ps-num">3</div>
+        <div class="ps-body">
+          <div class="ps-title">git commit — зафиксировать с описанием</div>
+          <div class="ps-desc">Делаешь снимок текущего состояния кода с подписью что изменила</div>
+          <div class="ps-cmd">git commit -m "Добавить кнопку регистрации"</div>
+        </div>
+      </div>
+      <div class="practice-step">
+        <div class="ps-num">4</div>
+        <div class="ps-body">
+          <div class="ps-title">git push — отправить на GitHub</div>
+          <div class="ps-desc">Код улетел на GitHub. Railway увидел — начал деплой. Через 1-2 минуты обновление у пользователей.</div>
+          <div class="ps-cmd">git push</div>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="font-size:20px;margin:32px 0 16px;">Если что-то сломалось после обновления</h3>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div class="practice-step">
+        <div class="ps-num">!</div>
+        <div class="ps-body">
+          <div class="ps-title">Посмотреть историю коммитов</div>
+          <div class="ps-cmd">git log --oneline</div>
+          <div class="ps-desc">Покажет список последних изменений с датами</div>
+        </div>
+      </div>
+      <div class="practice-step">
+        <div class="ps-num">!</div>
+        <div class="ps-body">
+          <div class="ps-title">Откатиться к прошлой версии</div>
+          <div class="ps-cmd">git revert HEAD</div>
+          <div class="ps-desc">Создаёт новый коммит, который отменяет последний. Безопасно — ничего не удаляет.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-3" style="margin-top:28px;">
+      <div class="card">
+        <h3>Репозиторий</h3>
+        <p>Папка проекта на GitHub. У тебя отдельный репозиторий для каждого проекта: garage-club-bot, snap-call-bot и т.д.</p>
+      </div>
+      <div class="card">
+        <h3>Ветка (branch)</h3>
+        <p>Как черновик документа. Можно сделать отдельную ветку для новой функции, проверить — и только потом слить в основную (main).</p>
+      </div>
+      <div class="card">
+        <h3>.gitignore</h3>
+        <p>Файл со списком того, что НЕ загружать на GitHub. Там обязательно должен быть .env — чтобы токены не утекли.</p>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- RAILWAY -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">2</div>
+      <div class="section-header-text">
+        <h2>Railway — как работать руками</h2>
+        <p>Деплой, переменные, логи, домены</p>
+      </div>
+    </div>
+
+    <h3 style="font-size:20px;margin:0 0 16px;">Как подключить новый проект</h3>
+    <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:32px;">
+      <div class="practice-step"><div class="ps-num">1</div><div class="ps-body"><div class="ps-title">Зайти на railway.app → New Project</div></div></div>
+      <div class="practice-step"><div class="ps-num">2</div><div class="ps-body"><div class="ps-title">Выбрать «Deploy from GitHub repo»</div><div class="ps-desc">Railway попросит доступ к GitHub — разреши</div></div></div>
+      <div class="practice-step"><div class="ps-num">3</div><div class="ps-body"><div class="ps-title">Выбрать нужный репозиторий</div><div class="ps-desc">Например garage-club-bot</div></div></div>
+      <div class="practice-step"><div class="ps-num">4</div><div class="ps-body"><div class="ps-title">Добавить переменные окружения</div><div class="ps-desc">Вкладка Variables → добавить BOT_TOKEN, ADMIN_IDS и всё остальное из .env.example</div></div></div>
+      <div class="practice-step"><div class="ps-num">5</div><div class="ps-body"><div class="ps-title">Railway сам запустит первый деплой</div><div class="ps-desc">Смотришь вкладку Deployments — должен появиться зелёный статус</div></div></div>
+    </div>
+
+    <div class="grid grid-2" style="margin-bottom:28px;">
+      <div class="card">
+        <h3>🔍 Как смотреть логи</h3>
+        <p>Проект → вкладка <strong>Deployments</strong> → кликнуть на последний деплой → <strong>View Logs</strong>.</p>
+        <p style="margin-top:8px;">Там всё что делает бот: запросы, ошибки, отладочная информация. Если бот упал — ошибка будет красным.</p>
+      </div>
+      <div class="card">
+        <h3>🔄 Как перезапустить</h3>
+        <p>Проект → три точки рядом с сервисом → <strong>Restart</strong>.</p>
+        <p style="margin-top:8px;">Делай это когда бот завис, но явных ошибок нет. Часто помогает.</p>
+      </div>
+      <div class="card">
+        <h3>🌐 Как привязать домен</h3>
+        <p>Проект → Settings → <strong>Domains</strong> → Add Domain → вводишь свой домен.</p>
+        <p style="margin-top:8px;">Railway покажет что нужно добавить в DNS твоего домена (CNAME или A-запись).</p>
+      </div>
+      <div class="card">
+        <h3>🧪 Прод и тест</h3>
+        <p>В Railway можно создать два окружения: <strong>production</strong> (для клиентов) и <strong>staging</strong> (для тестов).</p>
+        <p style="margin-top:8px;">У Гаража именно так — есть прод-бот и тест-бот с разными токенами.</p>
+      </div>
+    </div>
+
+    <div class="warning">
+      <strong>Важная привычка:</strong> перед каждым деплоем на прод — сначала проверить на тест-боте. Клиенты не должны видеть сломанную версию.
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ЯНДЕКС ОБЛАКО -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">3</div>
+      <div class="section-header-text">
+        <h2>Яндекс Облако — как зайти и работать</h2>
+        <p>VPS — сложнее Railway, но данные в России</p>
+      </div>
+    </div>
+
+    <div class="big-answer">
+      На Яндекс Облаке ты получаешь <strong>голый сервер</strong> — компьютер без интерфейса. Управляешь им через SSH: подключаешься и пишешь команды текстом. Это страшно звучит, но на практике это 5-6 команд которые всегда одинаковые.
+    </div>
+
+    <h3 style="font-size:20px;margin:28px 0 16px;">Как создать сервер на Яндекс Облаке</h3>
+    <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:32px;">
+      <div class="practice-step"><div class="ps-num">1</div><div class="ps-body"><div class="ps-title">Зайти на console.yandex.cloud</div></div></div>
+      <div class="practice-step"><div class="ps-num">2</div><div class="ps-body"><div class="ps-title">Compute Cloud → Создать виртуальную машину</div><div class="ps-desc">Выбрать: Ubuntu 22.04, минимальная конфигурация (2 CPU, 2GB RAM для бота — достаточно)</div></div></div>
+      <div class="practice-step"><div class="ps-num">3</div><div class="ps-body"><div class="ps-title">Добавить SSH-ключ</div><div class="ps-desc">Это как пароль, только безопаснее. Генерируется один раз на ноутбуке командой ssh-keygen</div></div></div>
+      <div class="practice-step"><div class="ps-num">4</div><div class="ps-body"><div class="ps-title">Запомнить внешний IP-адрес</div><div class="ps-desc">Он показывается после создания. Это адрес твоего сервера.</div></div></div>
+      <div class="practice-step"><div class="ps-num">5</div><div class="ps-body"><div class="ps-title">Подключиться по SSH</div><div class="ps-cmd">ssh ubuntu@185.x.x.x</div><div class="ps-desc">Ты «внутри» сервера. Теперь пишешь команды прямо на нём.</div></div></div>
+    </div>
+
+    <h3 style="font-size:20px;margin:0 0 16px;">Главные команды на сервере — шпаргалка</h3>
+    <div class="grid grid-2" style="margin-bottom:28px;">
+      <div class="card" style="font-family:monospace;">
+        <h3 style="font-family:sans-serif;margin-bottom:16px;">Навигация</h3>
+        <div class="cmd-line"><span class="cmd-text">ls</span><span class="cmd-desc">показать файлы в папке</span></div>
+        <div class="cmd-line"><span class="cmd-text">cd /home/ubuntu</span><span class="cmd-desc">перейти в папку</span></div>
+        <div class="cmd-line"><span class="cmd-text">pwd</span><span class="cmd-desc">где я сейчас нахожусь</span></div>
+        <div class="cmd-line"><span class="cmd-text">nano .env</span><span class="cmd-desc">открыть и проверить переменные (не копируй содержимое в ИИ!)</span></div>
+      </div>
+      <div class="card" style="font-family:monospace;">
+        <h3 style="font-family:sans-serif;margin-bottom:16px;">Обновление бота</h3>
+        <div class="cmd-line"><span class="cmd-text">cd /home/ubuntu/garage-club-bot</span><span class="cmd-desc">зайти в папку проекта</span></div>
+        <div class="cmd-line"><span class="cmd-text">git pull</span><span class="cmd-desc">скачать новый код с GitHub</span></div>
+        <div class="cmd-line"><span class="cmd-text">pip install -r requirements.txt</span><span class="cmd-desc">обновить библиотеки</span></div>
+        <div class="cmd-line"><span class="cmd-text">sudo systemctl restart garage-bot</span><span class="cmd-desc">перезапустить бота</span></div>
+      </div>
+      <div class="card" style="font-family:monospace;">
+        <h3 style="font-family:sans-serif;margin-bottom:16px;">Статус и логи</h3>
+        <div class="cmd-line"><span class="cmd-text">sudo systemctl status garage-bot</span><span class="cmd-desc">бот запущен?</span></div>
+        <div class="cmd-line"><span class="cmd-text">sudo journalctl -u garage-bot -n 50</span><span class="cmd-desc">последние 50 строк логов</span></div>
+        <div class="cmd-line"><span class="cmd-text">sudo journalctl -u garage-bot -f</span><span class="cmd-desc">логи в реальном времени</span></div>
+      </div>
+      <div class="card" style="font-family:monospace;">
+        <h3 style="font-family:sans-serif;margin-bottom:16px;">Автозапуск</h3>
+        <div class="cmd-line"><span class="cmd-text">sudo systemctl enable garage-bot</span><span class="cmd-desc">включить автозапуск при старте сервера</span></div>
+        <div class="cmd-line"><span class="cmd-text">sudo systemctl start garage-bot</span><span class="cmd-desc">запустить</span></div>
+        <div class="cmd-line"><span class="cmd-text">sudo systemctl stop garage-bot</span><span class="cmd-desc">остановить</span></div>
+      </div>
+    </div>
+
+    <div class="from-project">
+      <div class="label">Как обновить Номадс на Яндекс Облаке</div>
+      <p>1. ssh ubuntu@[IP Яндекса] &nbsp;→&nbsp; 2. cd /home/ubuntu/nomads-poker-club &nbsp;→&nbsp; 3. git pull &nbsp;→&nbsp; 4. sudo systemctl restart nomads-bot &nbsp;→&nbsp; 5. sudo systemctl status nomads-bot (проверить что зелёный)</p>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ДРУГИЕ СЕРВЕРЫ -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">4</div>
+      <div class="section-header-text">
+        <h2>Какие ещё серверы бывают</h2>
+        <p>Полная карта вариантов — когда что выбирать</p>
+      </div>
+    </div>
+
+    <div class="table-wrapper" style="overflow-x:auto;">
+      <table class="compare">
+        <thead>
+          <tr>
+            <th>Сервис</th>
+            <th>Страна</th>
+            <th>Тип</th>
+            <th>Цена/мес</th>
+            <th>Сложность</th>
+            <th>Когда выбирать</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Яндекс Облако</td>
+            <td>🇷🇺 Россия</td>
+            <td>VPS</td>
+            <td>от 500 ₽</td>
+            <td style="color:#e63030;">Сложно</td>
+            <td>Российские клиенты, нужен 152-ФЗ. Твой текущий выбор для Гаража/Номадса.</td>
+          </tr>
+          <tr>
+            <td>Timeweb Cloud</td>
+            <td>🇷🇺 Россия</td>
+            <td>VPS</td>
+            <td>от 300 ₽</td>
+            <td style="color:#e63030;">Сложно</td>
+            <td>Дешевле Яндекса, тоже Россия. Хорошая альтернатива для бюджетных проектов.</td>
+          </tr>
+          <tr>
+            <td>VK Cloud</td>
+            <td>🇷🇺 Россия</td>
+            <td>VPS</td>
+            <td>от 400 ₽</td>
+            <td style="color:#e63030;">Сложно</td>
+            <td>Ещё одна российская альтернатива. Похож на Яндекс Облако.</td>
+          </tr>
+          <tr>
+            <td style="color:#e63030;">Railway</td>
+            <td>🇺🇸 США</td>
+            <td>PaaS</td>
+            <td>от $5</td>
+            <td style="color:#4caf6e;">Просто</td>
+            <td>Для нероссийских проектов или когда важна скорость запуска. Ты уже умеешь.</td>
+          </tr>
+          <tr>
+            <td>Render</td>
+            <td>🇺🇸 США</td>
+            <td>PaaS</td>
+            <td>от $0</td>
+            <td style="color:#4caf6e;">Просто</td>
+            <td>Бесплатный план есть (но засыпает). Альтернатива Railway, интерфейс похожий.</td>
+          </tr>
+          <tr>
+            <td>Fly.io</td>
+            <td>🌍 Разные</td>
+            <td>PaaS</td>
+            <td>от $0</td>
+            <td style="color:#f0b400;">Средне</td>
+            <td>Можно выбрать регион ближе к России (Амстердам). Бесплатный план есть.</td>
+          </tr>
+          <tr>
+            <td>Hetzner</td>
+            <td>🇩🇪 Германия</td>
+            <td>VPS</td>
+            <td>от €4</td>
+            <td style="color:#e63030;">Сложно</td>
+            <td>Самый дешёвый надёжный VPS. Для нероссийских проектов где нужна экономия.</td>
+          </tr>
+          <tr>
+            <td>DigitalOcean</td>
+            <td>🇺🇸 США</td>
+            <td>VPS</td>
+            <td>от $4</td>
+            <td style="color:#e63030;">Сложно</td>
+            <td>Хорошая документация, популярен среди разработчиков. Для нероссийских проектов.</td>
+          </tr>
+          <tr>
+            <td>Netlify / Vercel</td>
+            <td>🇺🇸 США</td>
+            <td>Статика</td>
+            <td>бесплатно</td>
+            <td style="color:#4caf6e;">Очень просто</td>
+            <td>Только HTML/CSS/JS без сервера. Для poker-trainer — идеально.</td>
+          </tr>
+          <tr>
+            <td>Supabase</td>
+            <td>🇺🇸 США</td>
+            <td>База данных</td>
+            <td>от $0</td>
+            <td style="color:#4caf6e;">Просто</td>
+            <td>Не сервер, а база данных в облаке. Уже используешь в таймерах.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="analogy" style="margin-top:24px;">
+      <div class="analogy-label">Правило выбора</div>
+      <p><strong>Клиент в России, данные чувствительные?</strong> → Яндекс Облако или Timeweb.</p>
+      <p><strong>Нужно быстро запустить, без настройки?</strong> → Railway или Render.</p>
+      <p><strong>Нужно дёшево, умеешь работать с VPS?</strong> → Hetzner (не Россия) или Timeweb (Россия).</p>
+      <p><strong>Просто статический сайт?</strong> → Netlify, бесплатно.</p>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- БЕЗОПАСНОСТЬ -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">5</div>
+      <div class="section-header-text">
+        <h2>Безопасность — конкретные шаги</h2>
+        <p>Что сделать чтобы проекты клиентов были защищены</p>
+      </div>
+    </div>
+
+    <div class="grid grid-2" style="margin-bottom:24px;">
+      <div class="card accent">
+        <div class="card-icon">🔐</div>
+        <h3>Токены и пароли — никогда в коде</h3>
+        <p>Всегда через .env. Проверь прямо сейчас: открой любой свой проект на GitHub и убедись что нет строчек вида <code>token = "..."</code>. Если есть — немедленно поменяй токен в Telegram и убери из кода.</p>
+      </div>
+      <div class="card accent">
+        <div class="card-icon">🚫</div>
+        <h3>.env в .gitignore</h3>
+        <p>В каждом проекте должен быть файл <code>.gitignore</code> со строчкой <code>.env</code>. Это запрещает Git загружать файл с секретами на GitHub. Проверь: есть ли .gitignore в каждом проекте?</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">💾</div>
+        <h3>Бэкапы базы данных</h3>
+        <p>База — это самое ценное (данные игроков, история). Настрой автоматические бэкапы:</p>
+        <p>На Railway: используй PostgreSQL — там есть встроенные бэкапы.</p>
+        <p>На VPS: добавить cron-задачу которая раз в день копирует базу в отдельную папку.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🔒</div>
+        <h3>HTTPS везде</h3>
+        <p>Все сайты должны открываться через https:// — с замочком. На Railway HTTPS включается автоматически. На Яндекс Облаке нужно настроить certbot (Let's Encrypt) — это бесплатно.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">👁️</div>
+        <h3>Мониторинг — знать когда упало</h3>
+        <p>Настрой уведомления когда бот падает. Простой способ: UptimeRobot (бесплатно) — пингует твой сайт каждые 5 минут и шлёт уведомление в Telegram если не отвечает.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🔑</div>
+        <h3>SSH-ключи вместо паролей</h3>
+        <p>При работе с VPS используй SSH-ключи, не пароли. Ключ намного сложнее взломать. На Яндекс Облаке при создании сервера — добавляй ключ, не вводи пароль.</p>
+      </div>
+    </div>
+
+    <h3 style="font-size:20px;margin:8px 0 16px;">Что проверять в каждом проекте прямо сейчас</h3>
+    <div class="checklist-block">
+      <div class="cl-item"><div class="cl-box" onclick="this.classList.toggle('checked')"></div><div class="cl-text">В репозитории на GitHub нет файла .env (проверь в каждом проекте)</div></div>
+      <div class="cl-item"><div class="cl-box" onclick="this.classList.toggle('checked')"></div><div class="cl-text">В каждом проекте есть .gitignore с .env внутри</div></div>
+      <div class="cl-item"><div class="cl-box" onclick="this.classList.toggle('checked')"></div><div class="cl-text">В коде нет токенов и паролей напрямую (grep -r "BOT_TOKEN" . — не должно быть значений)</div></div>
+      <div class="cl-item"><div class="cl-box" onclick="this.classList.toggle('checked')"></div><div class="cl-text">На Railway все переменные добавлены в Variables (не в код)</div></div>
+      <div class="cl-item"><div class="cl-box" onclick="this.classList.toggle('checked')"></div><div class="cl-text">Все публичные сайты открываются по HTTPS (есть замочек)</div></div>
+      <div class="cl-item"><div class="cl-box" onclick="this.classList.toggle('checked')"></div><div class="cl-text">Настроен мониторинг (UptimeRobot или аналог)</div></div>
+      <div class="cl-item"><div class="cl-box" onclick="this.classList.toggle('checked')"></div><div class="cl-text">Есть бэкап базы данных (хотя бы ручной)</div></div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ПОШАГОВЫЕ ИНСТРУКЦИИ -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">6</div>
+      <div class="section-header-text">
+        <h2>Пошаговые инструкции</h2>
+        <p>Запуск нового проекта, обновление, сдача клиенту</p>
+      </div>
+    </div>
+
+    <h3 style="font-size:22px;margin:0 0 20px;">Запуск нового проекта с нуля</h3>
+    <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:36px;">
+      <div class="practice-step"><div class="ps-num">1</div><div class="ps-body"><div class="ps-title">Создать репозиторий на GitHub</div><div class="ps-desc">github.com → New → дать имя проекту → Create repository</div></div></div>
+      <div class="practice-step"><div class="ps-num">2</div><div class="ps-body"><div class="ps-title">Написать код вместе с ИИ локально</div><div class="ps-desc">Тестировать на своём ноутбуке пока всё не работает</div></div></div>
+      <div class="practice-step"><div class="ps-num">3</div><div class="ps-body"><div class="ps-title">Создать .env и .env.example</div><div class="ps-desc">.env — реальные значения (локально). .env.example — пустые поля (на GitHub)</div></div></div>
+      <div class="practice-step"><div class="ps-num">4</div><div class="ps-body"><div class="ps-title">Убедиться что .gitignore есть и .env там записан</div><div class="ps-cmd">.env<br>__pycache__/<br>venv/<br>*.db</div></div></div>
+      <div class="practice-step"><div class="ps-num">5</div><div class="ps-body"><div class="ps-title">Написать Procfile (для Railway)</div><div class="ps-cmd">web: python run.py</div></div></div>
+      <div class="practice-step"><div class="ps-num">6</div><div class="ps-body"><div class="ps-title">Загрузить код на GitHub</div><div class="ps-cmd">git add .<br>git commit -m "Первый деплой"<br>git push</div></div></div>
+      <div class="practice-step"><div class="ps-num">7</div><div class="ps-body"><div class="ps-title">Создать проект на Railway / Яндекс Облаке</div><div class="ps-desc">Подключить GitHub репозиторий</div></div></div>
+      <div class="practice-step"><div class="ps-num">8</div><div class="ps-body"><div class="ps-title">Добавить все переменные окружения</div><div class="ps-desc">Скопировать из .env.example, заполнить реальными значениями</div></div></div>
+      <div class="practice-step"><div class="ps-num">9</div><div class="ps-body"><div class="ps-title">Проверить что запустилось</div><div class="ps-desc">Логи зелёные? Бот отвечает? Сайт открывается?</div></div></div>
+      <div class="practice-step"><div class="ps-num">10</div><div class="ps-body"><div class="ps-title">Привязать домен (если нужен)</div><div class="ps-desc">Купить на Reg.ru → добавить в Railway/Яндекс → прописать DNS</div></div></div>
+      <div class="practice-step"><div class="ps-num">11</div><div class="ps-body"><div class="ps-title">Настроить мониторинг</div><div class="ps-desc">UptimeRobot — добавить URL проекта, указать свой Telegram для уведомлений</div></div></div>
+    </div>
+
+    <h3 style="font-size:22px;margin:0 0 20px;">Обновление существующего проекта</h3>
+    <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:36px;">
+      <div class="practice-step"><div class="ps-num">1</div><div class="ps-body"><div class="ps-title">Проверить на тест-боте</div><div class="ps-desc">Сначала деплой на staging/тест — убедиться что всё работает</div></div></div>
+      <div class="practice-step"><div class="ps-num">2</div><div class="ps-body"><div class="ps-title">Запушить на GitHub</div><div class="ps-cmd">git add . && git commit -m "Что изменила" && git push</div></div></div>
+      <div class="practice-step"><div class="ps-num">3</div><div class="ps-body"><div class="ps-title">На Railway — дождаться деплоя</div><div class="ps-desc">Вкладка Deployments — ждёшь зелёный статус (1-2 минуты)</div></div></div>
+      <div class="practice-step"><div class="ps-num">4</div><div class="ps-body"><div class="ps-title">На Яндекс Облаке — обновить вручную</div><div class="ps-cmd">git pull && sudo systemctl restart имя-бота</div></div></div>
+      <div class="practice-step"><div class="ps-num">5</div><div class="ps-body"><div class="ps-title">Проверить что всё работает</div><div class="ps-desc">Написать боту, открыть сайт, проверить основные функции</div></div></div>
+    </div>
+
+    <h3 style="font-size:22px;margin:0 0 20px;">Чеклист перед сдачей клиенту</h3>
+    <div class="checklist-block">
+      <div class="cl-item"><div class="cl-box" onclick="this.classList.toggle('checked')"></div><div class="cl-text">Бот отвечает на все команды</div></div>
+      <div class="cl-item"><div class="cl-box" onclick="this.classList.toggle('checked')"></div><div class="cl-text">Все основные функции протестированы</div></div>
+      <div class="cl-item"><div class="cl-box" onclick="this.classList.toggle('checked')"></div><div class="cl-text">База данных сохраняет данные (перезапустить бота и проверить что данные остались)</div></div>
+      <div class="cl-item"><div class="cl-box" onclick="this.classList.toggle('checked')"></div><div class="cl-text">HTTPS работает (замочек в браузере)</div></div>
+      <div class="cl-item"><div class="cl-box" onclick="this.classList.toggle('checked')"></div><div class="cl-text">.env не попал на GitHub</div></div>
+      <div class="cl-item"><div class="cl-box" onclick="this.classList.toggle('checked')"></div><div class="cl-text">Токены и пароли в переменных окружения, не в коде</div></div>
+      <div class="cl-item"><div class="cl-box" onclick="this.classList.toggle('checked')"></div><div class="cl-text">Мониторинг настроен — ты узнаешь если упадёт</div></div>
+      <div class="cl-item"><div class="cl-box" onclick="this.classList.toggle('checked')"></div><div class="cl-text">Есть бэкап базы данных</div></div>
+      <div class="cl-item"><div class="cl-box" onclick="this.classList.toggle('checked')"></div><div class="cl-text">Клиент знает как с тобой связаться если что-то сломается</div></div>
+      <div class="cl-item"><div class="cl-box" onclick="this.classList.toggle('checked')"></div><div class="cl-text">Ты знаешь как обновить проект если клиент попросит что-то поменять</div></div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ЧЕКЛИСТ ПЕРЕД ДЕПЛОЕМ -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">7</div>
+      <div class="section-header-text">
+        <h2>Чеклист перед git push</h2>
+        <p>Прежде чем код улетит на сервер к реальным пользователям</p>
+      </div>
+    </div>
+    <div class="big-answer">
+      Деплой — это не просто <code>git push</code>. Это момент когда изменение попадает к реальным людям. Одна забытая переменная или .env в репозитории — и у клиента проблемы.
+    </div>
+    <div class="checklist-block">
+      <div class="cl-item"><div class="cl-box" onclick="this.classList.toggle('checked')"></div><div class="cl-text"><strong>Тест-бот проверен.</strong> Все новые функции прогнала на тестовом боте — клиент не увидит сломанную версию.</div></div>
+      <div class="cl-item"><div class="cl-box" onclick="this.classList.toggle('checked')"></div><div class="cl-text"><strong>.env не в коммите.</strong> Запусти <code>git status</code> и убедись что в списке нет файла .env. Если есть — <code>git restore --staged .env</code>.</div></div>
+      <div class="cl-item"><div class="cl-box" onclick="this.classList.toggle('checked')"></div><div class="cl-text"><strong>База не затрётся.</strong> Если менялась структура таблиц — нет <code>DROP TABLE</code>. Данные игроков сохранятся.</div></div>
+      <div class="cl-item"><div class="cl-box" onclick="this.classList.toggle('checked')"></div><div class="cl-text"><strong>Новые переменные добавлены на сервер.</strong> Если в коде появилась новая переменная — добавила её в Railway Variables или в .env на Яндекс Облаке.</div></div>
+      <div class="cl-item"><div class="cl-box" onclick="this.classList.toggle('checked')"></div><div class="cl-text"><strong>Нет токенов прямо в коде.</strong> Быстрая проверка: <code>grep -rn "TOKEN\|password\|secret" --include="*.py" .</code> — должно быть только <code>os.getenv(...)</code>, не реальные значения.</div></div>
+      <div class="cl-item"><div class="cl-box" onclick="this.classList.toggle('checked')"></div><div class="cl-text"><strong>Знаешь как откатиться.</strong> Если что-то пойдёт не так: <code>git revert HEAD</code> + git push = возврат к прошлой версии за 2 минуты.</div></div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- АВАРИЙНЫЕ СЦЕНАРИИ -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">8</div>
+      <div class="section-header-text">
+        <h2>Аварийные сценарии</h2>
+        <p>Что делать когда что-то сломалось — пошаговые инструкции</p>
+      </div>
+    </div>
+    <div class="big-answer">
+      Большинство проблем решается за 5 минут если знать куда смотреть. Нажми на симптом.
+    </div>
+
+    <div class="acc-wrap">
+      <div class="acc-trigger" onclick="toggleAcc(this)">
+        <div class="acc-trigger-label">🤖&nbsp; Бот не отвечает</div><span>▼</span>
+      </div>
+      <div class="acc-content">
+        <ol class="acc-steps">
+          <li>Написать самой /start — подождать 10 секунд.</li>
+          <li>Railway → твой проект → вкладка Deployments → посмотреть статус последнего деплоя.</li>
+          <li>Кликнуть на деплой → View Logs → листать вниз, искать красные строки ERROR.</li>
+          <li>Если лог чистый — перезапустить: три точки рядом с сервисом → Restart.</li>
+          <li>На Яндекс Облаке: <code>sudo systemctl status nomads-bot</code> — проверить что active (running).</li>
+          <li>Если падает с ошибкой — скопировать текст ошибки, спросить ИИ: «объясни эту ошибку и как починить».</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="acc-wrap">
+      <div class="acc-trigger" onclick="toggleAcc(this)">
+        <div class="acc-trigger-label">⬜&nbsp; Сайт — белый экран</div><span>▼</span>
+      </div>
+      <div class="acc-content">
+        <ol class="acc-steps">
+          <li>Открыть сайт → нажать F12 → вкладка Console → найти красные ошибки.</li>
+          <li>Там написано что именно сломалось и в каком файле.</li>
+          <li>«Cannot read properties of undefined» — данные не загрузились с API (бэкенд упал?).</li>
+          <li>Проверить Railway → сервис бэкенда → Logs — не упал ли Python?</li>
+          <li>Проверить Variables — все ли API ключи добавлены в Railway.</li>
+          <li>Очистить кэш: Ctrl+Shift+R (или Cmd+Shift+R на Mac).</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="acc-wrap">
+      <div class="acc-trigger" onclick="toggleAcc(this)">
+        <div class="acc-trigger-label">🔴&nbsp; Railway показывает красный деплой</div><span>▼</span>
+      </div>
+      <div class="acc-content">
+        <ol class="acc-steps">
+          <li>Railway → Deployments → кликнуть на красный деплой → View Logs.</li>
+          <li>Листать вниз до конца — ошибка почти всегда в самом конце лога.</li>
+          <li>«ModuleNotFoundError» — библиотека не в requirements.txt. Добавь и запушь.</li>
+          <li>«KeyError» или «NoneType» — в Variables не хватает нужной переменной. Добавь.</li>
+          <li>«SyntaxError» — опечатка в коде. Скопируй ошибку и спроси ИИ где именно.</li>
+          <li>Починить → git push → Railway автоматически попробует задеплоить снова.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="acc-wrap">
+      <div class="acc-trigger" onclick="toggleAcc(this)">
+        <div class="acc-trigger-label">🗄️&nbsp; Данные пропали из базы</div><span>▼</span>
+      </div>
+      <div class="acc-content">
+        <ol class="acc-steps">
+          <li>Стоп. Сначала понять что именно произошло — не бросаться чинить наугад.</li>
+          <li>SQLite на Railway? Известная проблема: при деплое файл .db мог замениться пустым. Это главная причина переехать на PostgreSQL.</li>
+          <li>PostgreSQL или Supabase? — данные не пропадают от деплоя. Проверь DATABASE_URL в Variables.</li>
+          <li>Supabase: supabase.com → твой проект → Table Editor → посмотреть есть ли данные.</li>
+          <li>Railway PostgreSQL: Add-ons → база → Connect → проверить через интерфейс.</li>
+          <li>Данных нет и бэкапа нет — урок на будущее: настроить автобэкапы до следующего раза.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="acc-wrap">
+      <div class="acc-trigger" onclick="toggleAcc(this)">
+        <div class="acc-trigger-label">🌐&nbsp; Домен не открывается</div><span>▼</span>
+      </div>
+      <div class="acc-content">
+        <ol class="acc-steps">
+          <li>Проверить сам сервис: открыть Railway URL напрямую (Settings → Domains → Railway домен).</li>
+          <li>Если Railway URL работает — проблема в DNS у твоего красивого домена.</li>
+          <li>Зайти к регистратору (Reg.ru и т.д.) → раздел DNS → проверить A-запись или CNAME.</li>
+          <li>A-запись должна вести на IP сервера. CNAME — на Railway URL.</li>
+          <li>DNS обновляется до 24 часов — если только что меняла, просто подожди.</li>
+          <li>dnschecker.org — посмотреть текущие DNS из разных стран мира.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="acc-wrap">
+      <div class="acc-trigger" onclick="toggleAcc(this)">
+        <div class="acc-trigger-label">📡&nbsp; Telegram webhook сломан — бот получает сообщения, но не отвечает на все</div><span>▼</span>
+      </div>
+      <div class="acc-content">
+        <ol class="acc-steps">
+          <li>Проверить статус: открыть в браузере <code>https://api.telegram.org/bot<ТОКЕН>/getWebhookInfo</code></li>
+          <li>Поле «url» — должен быть адрес твоего работающего сервера.</li>
+          <li>Поле «last_error_message» расскажет что именно пошло не так.</li>
+          <li>Переустановить webhook: <code>https://api.telegram.org/bot<ТОКЕН>/setWebhook?url=<URL></code></li>
+          <li>URL сервера для Railway — Settings → Domains.</li>
+          <li>Если сервер не отвечает на HTTPS — сначала почини сервер, webhook заработает сам.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ЧТО ПРОСИТЬ У ИИ -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">9</div>
+      <div class="section-header-text">
+        <h2>Что просить у ИИ</h2>
+        <p>Готовые промпты для работы с проектами — бери и используй</p>
+      </div>
+    </div>
+    <div class="warning">
+      <strong>Никогда не вставляй в ИИ содержимое .env файла.</strong> Токены — это пароли. Описывай структуру («есть переменная BOT_TOKEN»), но не значение. Используй <code>nano .env</code> чтобы посмотреть самой — не копируй в чат.
+    </div>
+    <div class="grid grid-2">
+      <div class="card">
+        <div class="prompt-label">Понять архитектуру проекта</div>
+        <div class="prompt-code">Посмотри на структуру файлов проекта и объясни:
+- что делает каждая папка и файл
+- где frontend, где backend
+- как они общаются
+- где хранятся данные
+Ничего не меняй — только опиши что видишь.</div>
+      </div>
+      <div class="card">
+        <div class="prompt-label">Найти риски перед деплоем</div>
+        <div class="prompt-code">Я собираюсь сделать git push.
+Найди потенциальные риски:
+- есть ли токены или пароли прямо в коде
+- могут ли пропасть данные из базы
+- нужны ли новые переменные окружения
+Ничего не меняй — только список рисков.</div>
+      </div>
+      <div class="card">
+        <div class="prompt-label">Составить карту файлов</div>
+        <div class="prompt-code">Составь карту файлов проекта:
+[папка/файл] → [что делает, 1 строка]
+
+Начни с самых важных файлов.
+Ничего не меняй.</div>
+      </div>
+      <div class="card">
+        <div class="prompt-label">Разобрать ошибку из логов</div>
+        <div class="prompt-code">Вижу эту ошибку в логах Railway:
+
+[вставь текст ошибки сюда]
+
+Объясни:
+1. Что произошло простыми словами
+2. Почему это случилось
+3. Конкретные шаги чтобы починить</div>
+      </div>
+      <div class="card">
+        <div class="prompt-label">Проверить безопасность токенов</div>
+        <div class="prompt-code">Проверь файлы проекта:
+- есть ли токены или пароли прямо в коде
+- .env добавлен в .gitignore?
+- что-то чего не должно быть на GitHub
+
+Не называй реальные значения токенов в ответе — только скажи есть ли проблема и где.</div>
+      </div>
+      <div class="card">
+        <div class="prompt-label">Добавить функцию — правильный запрос</div>
+        <div class="prompt-code">Найди где в проекте реализована
+логика [регистрации / турниров / рейтинга].
+
+Нужно добавить: [описание функции].
+Логика: [шаги как должно работать].
+
+Ничего не меняй.
+Сначала покажи план: какие файлы и что именно.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ===================== ПРОЕКТЫ ===================== -->
+<div class="panel" id="panel-projects">
+<div class="guide">
+
+  <!-- МАРШРУТ -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">1</div>
+      <div class="section-header-text">
+        <h2>Маршрут обучения</h2>
+        <p>4 дня — от нуля до уверенности в своих проектах</p>
+      </div>
+    </div>
+    <div class="grid grid-4">
+      <div class="card day-card" onclick="startDay(1)">
+        <div style="font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#e63030;margin-bottom:8px;">День 1</div>
+        <h3>Что вообще происходит</h3>
+        <p style="margin-top:10px;color:#888;font-size:13px;line-height:1.8;">→ Интернет и сервер<br>→ Дата-центр<br>→ GitHub<br>→ Деплой</p>
+        <p style="margin-top:14px;font-size:13px;color:#e63030;font-weight:600;">Начать день 1 →</p>
+      </div>
+      <div class="card day-card" onclick="startDay(2)">
+        <div style="font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#e63030;margin-bottom:8px;">День 2</div>
+        <h3>Где живут проекты</h3>
+        <p style="margin-top:10px;color:#888;font-size:13px;line-height:1.8;">→ Виды хостинга<br>→ Страна сервера и зачем<br>→ Логи и диагностика<br>→ Порты и nginx</p>
+        <p style="margin-top:14px;font-size:13px;color:#e63030;font-weight:600;">Начать день 2 →</p>
+      </div>
+      <div class="card day-card" onclick="startDay(3)">
+        <div style="font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#e63030;margin-bottom:8px;">День 3</div>
+        <h3>Данные и безопасность</h3>
+        <p style="margin-top:10px;color:#888;font-size:13px;line-height:1.8;">→ Базы данных<br>→ Домены и DNS<br>→ .env и секреты<br>→ Практика безопасности</p>
+        <p style="margin-top:14px;font-size:13px;color:#e63030;font-weight:600;">Начать день 3 →</p>
+      </div>
+      <div class="card accent day-card" onclick="startDay(4)">
+        <div style="font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#e63030;margin-bottom:8px;">День 4</div>
+        <h3>Разбор своих проектов</h3>
+        <p style="margin-top:10px;color:#888;font-size:13px;line-height:1.8;">→ Путь пользователя<br>→ Карта Гаража<br>→ Карта Snap-Call<br>→ Карта Номадса</p>
+        <p style="margin-top:14px;font-size:13px;color:#e63030;font-weight:600;">Ты уже здесь →</p>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ПУТЬ ПОЛЬЗОВАТЕЛЯ -->
+  <div class="section" id="section-journey">
+    <div class="section-header">
+      <div class="section-num">2</div>
+      <div class="section-header-text">
+        <h2>Путь пользователя</h2>
+        <p>Что происходит когда игрок нажимает кнопку в боте Гаража</p>
+      </div>
+    </div>
+    <div class="big-answer">
+      Ты думаешь о боте как о чём-то едином. На самом деле каждое нажатие кнопки — это путешествие через несколько разных систем за миллисекунды.
+    </div>
+    <div class="flow">
+      <div class="flow-step">
+        <div class="icon">👤</div>
+        <div class="name">Игрок</div>
+        <div class="desc">нажал "Записаться"</div>
+        <div class="action">телефон</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="icon">✈️</div>
+        <div class="name">Telegram</div>
+        <div class="desc">серверы в Европе</div>
+        <div class="action">webhook → боту</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="icon">🖥️</div>
+        <div class="name">Railway</div>
+        <div class="desc">сервер в США</div>
+        <div class="action">принял запрос</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="icon">🐍</div>
+        <div class="name">Python</div>
+        <div class="desc">aiogram + FastAPI</div>
+        <div class="action">обработал кнопку</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="icon">🗄️</div>
+        <div class="name">SQLite</div>
+        <div class="desc">poker_club.db</div>
+        <div class="action">записал игрока</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="icon">🐍</div>
+        <div class="name">Python</div>
+        <div class="desc">формирует ответ</div>
+        <div class="action">отправляет в TG</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="icon">👤</div>
+        <div class="name">Игрок</div>
+        <div class="desc">"Записал! Игра в пт"</div>
+        <div class="action">видит ответ</div>
+      </div>
+    </div>
+    <div class="analogy">
+      <div class="analogy-label">Почему это важно понимать</div>
+      <p>Когда бот не отвечает — ты знаешь <strong>где именно искать проблему</strong>. Telegram недоступен? Railway упал? Ошибка в Python? База сломана? Это 5 разных мест, каждое проверяется по-своему. Смотри раздел «Аварийные сценарии» в Практике.</p>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- КАРТА ПРОЕКТОВ -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">3</div>
+      <div class="section-header-text">
+        <h2>Карта проектов</h2>
+        <p>Где что живёт в каждом проекте и что проверять если упало</p>
+      </div>
+    </div>
+
+    <h3 style="font-size:20px;margin:0 0 14px;font-family:monospace;color:#e63030;">garage-club-bot</h3>
+    <p style="color:#666;font-size:14px;margin-bottom:20px;">Telegram-бот для покерного клуба Garage. Регистрация, турниры, рейтинг, ачивки.</p>
+    <table class="compare" style="margin-bottom:48px;">
+      <thead><tr><th>Слой</th><th>Технология</th><th>Детали</th></tr></thead>
+      <tbody>
+        <tr><td>Frontend</td><td>Telegram</td><td>Кнопки и меню создаёт Telegram — ты только описываешь в коде что показывать. Это не React и не HTML.</td></tr>
+        <tr><td>Backend</td><td>Python (aiogram + FastAPI)</td><td>Один процесс, две части. <code>aiogram</code> — принимает сообщения. <code>FastAPI</code> — принимает API-запросы. Живут вместе.</td></tr>
+        <tr><td>База данных</td><td>SQLite → PostgreSQL</td><td>Сейчас <code>poker_club.db</code> на диске сервера. При переезде на Яндекс Облако переедет на PostgreSQL.</td></tr>
+        <tr><td>Деплой</td><td>Railway → Яндекс Облако</td><td>Сейчас два окружения: прод-бот и тест-бот. Переезжает в Россию по 152-ФЗ.</td></tr>
+        <tr><td>Переменные</td><td>.env / Railway Variables</td><td><code>BOT_TOKEN</code>, <code>ADMIN_IDS</code>, <code>DATABASE_URL</code> — никогда не в коде, всегда только через переменные.</td></tr>
+        <tr style="background:#fffbf0;"><td style="color:#f0b400;">Если упало</td><td style="color:#c89040;">Railway → Deployments</td><td style="color:#c89040;">View Logs → искать ERROR. На ЯО: <code>sudo journalctl -u garage-bot -n 50</code></td></tr>
+      </tbody>
+    </table>
+
+    <h3 style="font-size:20px;margin:0 0 14px;font-family:monospace;color:#e63030;">snap-call-bot + snap-call-admin</h3>
+    <p style="color:#666;font-size:14px;margin-bottom:20px;">Сервис для покерных раздач — бот для игроков и веб-интерфейс для администраторов. Два отдельных сервиса.</p>
+    <table class="compare" style="margin-bottom:48px;">
+      <thead><tr><th>Слой</th><th>Технология</th><th>Детали</th></tr></thead>
+      <tbody>
+        <tr><td>Frontend</td><td>React + TypeScript</td><td><code>snap-call-admin</code> — веб-интерфейс для администраторов. Docker-контейнер на Railway. Отдельный сервис.</td></tr>
+        <tr><td>Backend</td><td>Python</td><td><code>snap-call-bot</code> — Telegram-бот для игроков. Отдельный сервис на Railway. Фронт обращается к нему через API.</td></tr>
+        <tr><td>Как общаются</td><td>HTTP API (JSON)</td><td>React в браузере → HTTP-запрос к Python-боту → получает данные в JSON → показывает в интерфейсе. Это и есть API.</td></tr>
+        <tr><td>Деплой</td><td>Railway (оба)</td><td>Два отдельных сервиса — обновляются независимо. Можно обновить фронт, не трогая бота.</td></tr>
+        <tr><td>Переменные</td><td>Railway Variables</td><td><code>BOT_TOKEN</code> у бота. API-ключи для связи между сервисами. У каждого сервиса свои Variables.</td></tr>
+        <tr style="background:#fffbf0;"><td style="color:#f0b400;">Если упало</td><td style="color:#c89040;">Смотришь оба сервиса</td><td style="color:#c89040;">Сначала бэк (snap-call-bot), потом фронт. Белый экран → F12 → Console → читаешь ошибку.</td></tr>
+      </tbody>
+    </table>
+
+    <h3 style="font-size:20px;margin:0 0 14px;font-family:monospace;color:#e63030;">nomads-poker-club + nomads-timer-admin</h3>
+    <p style="color:#666;font-size:14px;margin-bottom:20px;">Покерный клуб Nomads — бот для игроков и таймер для турниров. Два разных места деплоя.</p>
+    <table class="compare" style="margin-bottom:16px;">
+      <thead><tr><th>Слой</th><th>Технология</th><th>Детали</th></tr></thead>
+      <tbody>
+        <tr><td>Frontend</td><td>React + Supabase</td><td><code>nomads-timer-admin</code> — таймер для покерных турниров. На Railway. Данные турниров в Supabase.</td></tr>
+        <tr><td>Backend (бот)</td><td>Python</td><td><code>nomads-poker-club</code> — уже на Яндекс Облаке. Данные игроков в России, соответствие 152-ФЗ.</td></tr>
+        <tr><td>База данных</td><td>Supabase + локальная</td><td>Supabase — для таймера (турнирные данные в облаке). Локальная на ЯО — для бота (данные игроков в РФ).</td></tr>
+        <tr><td>Деплой</td><td>ЯО + Railway</td><td>Бот: Яндекс Облако (VPS, данные в РФ). Таймер: Railway (фронт, нет чувствительных данных).</td></tr>
+        <tr><td>Переменные</td><td>ЯО .env + Railway</td><td><code>BOT_TOKEN</code>, <code>SUPABASE_URL</code>, <code>SUPABASE_KEY</code>. У каждого сервиса своё место хранения.</td></tr>
+        <tr style="background:#fffbf0;"><td style="color:#f0b400;">Если упало</td><td style="color:#c89040;">Зависит от симптома</td><td style="color:#c89040;">Бот: <code>sudo systemctl status nomads-bot</code>. Таймер: Railway → Logs. База: Supabase → Health.</td></tr>
+      </tbody>
+    </table>
+
+    <h3 style="font-size:20px;margin:0 0 14px;font-family:monospace;color:#e63030;">pride-bot</h3>
+    <p style="color:#666;font-size:14px;margin-bottom:20px;">Telegram-бот для LGBTQ+ сообщества Pride. Информация, события, поддержка участников.</p>
+    <table class="compare" style="margin-bottom:48px;">
+      <thead><tr><th>Слой</th><th>Технология</th><th>Детали</th></tr></thead>
+      <tbody>
+        <tr><td>Frontend</td><td>Telegram</td><td>Кнопки и меню через Telegram. Как у Гаража — никакого React, только <code>InlineKeyboardMarkup</code> в Python.</td></tr>
+        <tr><td>Backend</td><td>Python (aiogram)</td><td>Один сервис. Обрабатывает команды и кнопки, хранит данные участников.</td></tr>
+        <tr><td>База данных</td><td>SQLite</td><td>Файл <code>.db</code> на диске Railway. Простая структура: участники, события. Без PostgreSQL.</td></tr>
+        <tr><td>Деплой</td><td>Railway</td><td>Один сервис на Railway. Push в GitHub → автодеплой. Самый простой стек.</td></tr>
+        <tr><td>Переменные</td><td>Railway Variables</td><td><code>BOT_TOKEN</code> — токен бота Pride в Railway Variables. В .env для локальной разработки.</td></tr>
+        <tr style="background:#fffbf0;"><td style="color:#f0b400;">Если упало</td><td style="color:#c89040;">Railway → Deployments</td><td style="color:#c89040;">View Logs → смотреть последние строки. Обычно: упал токен или синтаксическая ошибка в коде.</td></tr>
+      </tbody>
+    </table>
+
+    <h3 style="font-size:20px;margin:0 0 14px;font-family:monospace;color:#e63030;">poker-trainer</h3>
+    <p style="color:#666;font-size:14px;margin-bottom:20px;">Обучающий тренажёр по покеру. Статический сайт — никакого сервера, никакой базы данных.</p>
+    <table class="compare" style="margin-bottom:48px;">
+      <thead><tr><th>Слой</th><th>Технология</th><th>Детали</th></tr></thead>
+      <tbody>
+        <tr><td>Frontend</td><td>HTML + CSS + JavaScript</td><td>Всё в одном или нескольких файлах. Вся логика в браузере — сервер не нужен.</td></tr>
+        <tr><td>Backend</td><td>Нет</td><td>Статический сайт не имеет сервера. Браузер скачал файлы — и всё работает локально у пользователя.</td></tr>
+        <tr><td>База данных</td><td>localStorage (браузер)</td><td>Прогресс и настройки сохраняются в браузере пользователя. Очистил кэш — пропали данные.</td></tr>
+        <tr><td>Деплой</td><td>GitHub Pages / Netlify</td><td>Статику деплоят бесплатно. GitHub Pages: включаешь в настройках репо, и сайт уже доступен.</td></tr>
+        <tr><td>Переменные</td><td>Нет</td><td>Нечего прятать — токенов нет. Весь код виден в браузере через F12 → Sources.</td></tr>
+        <tr style="background:#fffbf0;"><td style="color:#f0b400;">Если упало</td><td style="color:#c89040;">F12 → Console</td><td style="color:#c89040;">Белый экран = ошибка JS. Открой консоль — там красная ошибка с номером строки. Статика не падает на сервере.</td></tr>
+      </tbody>
+    </table>
+
+    <h3 style="font-size:20px;margin:0 0 14px;font-family:monospace;color:#e63030;">poker-timer-garage</h3>
+    <p style="color:#666;font-size:14px;margin-bottom:20px;">Таймер для покерных турниров клуба Garage. React + Supabase. Ещё не задеплоен.</p>
+    <table class="compare" style="margin-bottom:48px;">
+      <thead><tr><th>Слой</th><th>Технология</th><th>Детали</th></tr></thead>
+      <tbody>
+        <tr><td>Frontend</td><td>React + TypeScript</td><td>Интерфейс таймера: уровни, блайнды, стек, кнопки управления. Работает в браузере.</td></tr>
+        <tr><td>Backend</td><td>Нет (только Supabase)</td><td>Нет своего сервера. Supabase — это BaaS (Backend as a Service): база + API уже встроены.</td></tr>
+        <tr><td>База данных</td><td>Supabase (PostgreSQL)</td><td>Настройки турниров, структуры уровней. Supabase даёт REST API к базе автоматически.</td></tr>
+        <tr><td>Деплой</td><td>Не задеплоен</td><td>Работает локально. Следующий шаг: Railway или Netlify. Supabase уже в облаке — деплоить нужно только React.</td></tr>
+        <tr><td>Переменные</td><td>.env (локально)</td><td><code>REACT_APP_SUPABASE_URL</code>, <code>REACT_APP_SUPABASE_ANON_KEY</code> — в .env, в Railway Variables при деплое.</td></tr>
+        <tr style="background:#fffbf0;"><td style="color:#f0b400;">Если упало</td><td style="color:#c89040;">F12 + Supabase Dashboard</td><td style="color:#c89040;">Ошибка в браузере → F12 → Console. Проблема с базой → Supabase → Table Editor или Logs.</td></tr>
+      </tbody>
+    </table>
+
+    <h3 style="font-size:20px;margin:0 0 14px;font-family:monospace;color:#e63030;">mashina-v-poryadke</h3>
+    <p style="color:#666;font-size:14px;margin-bottom:20px;">Веб-приложение для учёта расходов на автомобиль. Python Flask + SQLite. В разработке.</p>
+    <table class="compare" style="margin-bottom:16px;">
+      <thead><tr><th>Слой</th><th>Технология</th><th>Детали</th></tr></thead>
+      <tbody>
+        <tr><td>Frontend</td><td>HTML + CSS + Jinja2</td><td>Шаблоны на Jinja2 — Flask рендерит HTML на сервере и отдаёт браузеру готовую страницу. Не React.</td></tr>
+        <tr><td>Backend</td><td>Python Flask</td><td>Flask — микрофреймворк. Принимает HTTP-запросы, работает с базой, возвращает HTML. Всё в одном месте.</td></tr>
+        <tr><td>База данных</td><td>SQLite</td><td>Файл <code>cars.db</code>. Таблицы: автомобили, расходы, категории. Простая структура для MVP.</td></tr>
+        <tr><td>Деплой</td><td>Не задеплоен</td><td>Работает на <code>localhost:5000</code>. Для деплоя нужен Railway или ЯО. Flask + SQLite → лучше ЯО (файл БД).</td></tr>
+        <tr><td>Переменные</td><td>.env (локально)</td><td><code>SECRET_KEY</code> для Flask сессий. При деплое — Railway Variables или ЯО <code>/etc/environment</code>.</td></tr>
+        <tr style="background:#fffbf0;"><td style="color:#f0b400;">Если упало</td><td style="color:#c89040;">Терминал Flask</td><td style="color:#c89040;">Flask пишет все ошибки в терминал где запущен. Ищи строку с ошибкой и номером файла. Локально — просто перезапусти.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+</div>
+
+<!-- ===================== ТЕСТ ===================== -->
+<div class="panel" id="panel-quiz">
+<div class="quiz-panel">
+  <h2>Тест</h2>
+  <p class="subtitle">15 вопросов. После отправки — разбор каждой ошибки.</p>
+
+  <div id="quiz-form"></div>
+
+  <button class="quiz-submit-btn" id="quiz-submit" onclick="submitQuiz()">Проверить ответы</button>
+
+  <div class="results" id="quiz-results">
+    <div class="results-score" id="results-score"></div>
+    <div class="results-label" id="results-label"></div>
+    <div class="results-title" id="results-wrong-title"></div>
+    <div id="results-items"></div>
+    <button class="restart-btn" onclick="restartQuiz()">Пройти заново</button>
+  </div>
+</div>
+</div>
+
+<script>
+// ========== TABS ==========
+function switchTab(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  event.target.classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ========== PROGRESS BAR (учебник) ==========
+window.addEventListener('scroll', () => {
+  const p = window.scrollY / (document.documentElement.scrollHeight - window.innerHeight) * 100;
+  document.getElementById('progress').style.width = p + '%';
+});
+
+// ========== FLASHCARDS ==========
+const cards = [
+  {
+    q: "Что такое сервер?",
+    a: "Прямо сейчас твой бот Гаража работает на каком-то компьютере в США. Этот компьютер и есть сервер. Он не выключается никогда. Когда Коля в 2 ночи пишет боту /start — его телефон отправляет сообщение на этот компьютер, и тот отвечает. Ты при этом спишь."
+  },
+  {
+    q: "Что такое дата-центр?",
+    a: "Огромный склад-ангар, набитый тысячами серверов в железных стойках — как полки в магазине. Railway платит за место в таком складе в США. Один из тех серверов прямо сейчас запускает твой garage-club-bot. Яндекс Облако — такой же склад, только в Москве."
+  },
+  {
+    q: "Почему бот отвечает, даже когда твой ноутбук выключен?",
+    a: "Потому что код Гаража живёт не на твоём ноутбуке, а на сервере Railway в США. Ты можешь спать, ехать в отпуск, сломать ноутбук — боту всё равно. Он работает на чужом компьютере который никогда не выключается."
+  },
+  {
+    q: "Что такое GitHub?",
+    a: "Это где хранится код всех твоих проектов. Как Google Диск, только для кода. Когда ИИ написал новый кусок кода и ты сохранила — он ушёл на GitHub. Railway смотрит туда: увидел новую версию — автоматически обновил бота. Если ноутбук сломается — код не пропадёт, он на GitHub."
+  },
+  {
+    q: "Что такое деплой?",
+    a: "Ты добавила в Гараж новую функцию. На ноутбуке всё работает, но игроки этого не видят — код только у тебя. Деплой — это момент когда код поехал на Railway. Через минуту игроки уже видят новую функцию. До деплоя — только у тебя. После — у всех."
+  },
+  {
+    q: "Что такое Railway и зачем ты им пользовалась?",
+    a: "Railway — сервис, который берёт твой код с GitHub и сам запускает его на своём сервере. Ты не настраиваешь сервер — просто пушишь код и всё работает. Все твои боты (Гараж, Snap Call, Pride) жили на Railway именно потому что это просто и без лишних знаний."
+  },
+  {
+    q: "Что такое Яндекс Облако и чем оно отличается от Railway?",
+    a: "Яндекс Облако даёт голый сервер в России. Ты сама заходишь на него, сама ставишь Python, сама запускаешь бота. Сложнее Railway, зато: данные в России (по закону), дешевле, и Роскомнадзор не заблокирует. Именно туда ты перенесла Номадс."
+  },
+  {
+    q: "Почему Номадс переехал с Railway на Яндекс Облако?",
+    a: "Три причины. Закон 152-ФЗ: данные игроков-россиян должны храниться в России. Блокировки: Railway американский — его могут заблокировать в РФ. Скорость: сервер в Москве отвечает быстрее чем в США. Гараж едет туда же по тем же причинам."
+  },
+  {
+    q: "Что такое DNS — на примере переезда Номадса?",
+    a: "Когда Номадс переехал с Railway на Яндекс Облако, нужно было сказать интернету: теперь этот адрес ведёт на другой сервер. DNS — это и есть та самая запись: 'nomads-poker.ru → 185.x.x.x'. Меняешь цифры — через несколько часов весь интернет знает новый адрес."
+  },
+  {
+    q: "Что такое IP-адрес?",
+    a: "Настоящий адрес сервера — набор цифр вроде 34.90.12.5. Railway выдаёт твоему боту один IP. Яндекс Облако — другой IP. Домен (красивое имя) — это просто псевдоним для этих цифр. Когда меняешь хостинг — цифры меняются, красивое имя остаётся."
+  },
+  {
+    q: "Что такое база данных — на примере Гаража?",
+    a: "В Гараже есть файл poker_club.db — это и есть база данных. Там хранится каждый игрок, каждая игра, все результаты, ачивки, рейтинг. Бот спрашивает 'покажи рейтинг за май' — база отвечает мгновенно. Без неё бот бы забывал всё после каждого перезапуска."
+  },
+  {
+    q: "Почему poker_club.db опасен на Railway?",
+    a: "Файл poker_club.db лежит прямо в папке проекта. Railway при каждом деплое создаёт новый чистый контейнер — этот файл туда не переносится. Все данные игроков могут пропасть. Именно поэтому в проекте есть migrate_to_railway.py — это попытка это починить. На Яндекс Облаке с PostgreSQL такой проблемы нет."
+  },
+  {
+    q: "Что такое .env — на примере твоих ботов?",
+    a: "У Гаража есть токен от Telegram, пароль к базе, список ID администраторов. Всё это лежит в файле .env — он не попадает на GitHub. На Railway ты вводишь эти же значения руками в разделе Variables. Если кто-то чужой узнает BOT_TOKEN — он сможет управлять ботом от твоего имени."
+  },
+  {
+    q: "Что такое Procfile — на примере Гаража?",
+    a: "В папке garage-club-bot есть файл Procfile. Там написано: web: python run.py. Это инструкция для Railway: когда запускаешь этот проект — выполни именно эту команду. Без Procfile Railway не знает с чего начать."
+  },
+  {
+    q: "Для каких твоих проектов не нужен сервер вообще?",
+    a: "poker-trainer — там просто HTML, CSS и JavaScript файлы. Никакой базы данных, никакой логики на сервере. Его можно выложить на Netlify или Vercel бесплатно. Для ботов и приложений с базой данных так не выйдет — им нужен настоящий сервер."
+  },
+  {
+    q: "Что такое SSH — зачем он нужен на Яндекс Облаке?",
+    a: "На Railway деплоишь через GitHub — нажал и готово. На Яндекс Облаке такой кнопки нет. Ты подключаешься к серверу через SSH — это как удалённое управление компьютером через текстовый чат. Пишешь команды — сервер выполняет. Именно так обновляют Номадс на Яндекс Облаке."
+  },
+  {
+    q: "Чем PostgreSQL лучше SQLite для Гаража?",
+    a: "SQLite — это файл poker_club.db в папке. При деплое Railway может исчезнуть. PostgreSQL — отдельная программа на сервере, живёт независимо от твоего кода. Хоть 100 раз задеплой — данные игроков никуда не денутся. Для продакшена всегда PostgreSQL."
+  },
+  {
+    q: "Что такое Supabase и где ты его используешь?",
+    a: "Supabase — это PostgreSQL в облаке с красивым интерфейсом. Не надо ничего устанавливать на сервере. Твои таймеры (nomads-timer-admin, poker-timer-garage) используют Supabase — там хранятся данные о турнирах. Заходишь на сайт Supabase и видишь все таблицы как в Excel."
+  },
+  {
+    q: "Что происходит когда делаешь git push?",
+    a: "git push — команда, которая загружает изменения кода на GitHub. Как только код там появился — Railway замечает, скачивает новую версию, устанавливает библиотеки из requirements.txt, и запускает бота заново. Весь процесс занимает 1-2 минуты. Ты видишь это в логах Railway."
+  },
+  {
+    q: "Где смотреть переменные окружения на Railway?",
+    a: "На Railway: заходишь в проект → вкладка Variables. Там список всех секретов: BOT_TOKEN, ADMIN_IDS, DATABASE_URL. Если бот вдруг перестал работать — первое что проверяешь: все ли переменные на месте и правильные ли значения. Часто проблема именно там."
+  },
+  {
+    q: "Что такое токен в контексте ИИ?",
+    a: "Не тот токен что у бота — другой. Это маленький кусочек текста, которым оперирует Claude. Примерно 1 токен = 4 символа. Слово «Привет» — это 2 токена. За токены платишь: длинный диалог = больше токенов = дороже."
+  },
+  {
+    q: "Что такое контекстное окно и почему Claude иногда «забывает»?",
+    a: "Контекстное окно — это рабочая память Claude. Всё что туда помещается — он видит. Что не помещается — не видит совсем. Представь: стол на котором умещается 20 листов. Всё остальное — на полу, Claude туда не смотрит. Именно поэтому в длинных сессиях он забывает начало разговора."
+  },
+  {
+    q: "Почему Claude иногда придумывает то чего нет?",
+    a: "Claude не «знает» факты — он предсказывает следующий токен. Как очень умный Т9. Иногда предсказание получается правдоподобным, но неверным. Это называется галлюцинация. Именно поэтому важно проверять что он пишет, особенно факты и ссылки."
+  },
+  {
+    q: "Что такое Commands в Claude Code?",
+    a: "Это /команды которые ты вызываешь вручную: /commit, /deploy, /review. Claude сам их не вызывает — только ты. Это как шаблон в мессенджере — экономит время на печатание одного и того же промпта."
+  },
+  {
+    q: "Что такое Skills в Claude Code?",
+    a: "Набор инструкций которые Claude знает и может применить сам, когда видит подходящую задачу. В отличие от Commands — Claude сам решает когда их использовать. Как коллега которого ты обучила — он знает что и когда делать без напоминания."
+  },
+  {
+    q: "Что такое Subagents и зачем они нужны?",
+    a: "Когда задача большая — Claude запускает второго Claude в отдельном чате. Основной говорит что нужно сделать, субагент делает, возвращает только результат. Это экономит контекстное окно и позволяет использовать более дешёвую модель для простых задач."
+  },
+  {
+    q: "Что такое Hooks в Claude Code?",
+    a: "Автоматические действия при определённых событиях. В отличие от инструкций в CLAUDE.md — Hooks выполняются всегда, Claude не может их проигнорировать. Например: после каждого изменения файла — автоматически запустить проверку кода. Как сигнализация — сработает всегда."
+  },
+  {
+    q: "Что такое MCP и зачем он нужен?",
+    a: "MCP — это плагины которые дают Claude доступ к внешнему миру. Без MCP Claude знает только то что ты написала в чате. С MCP — может читать твои файлы на компьютере, смотреть GitHub, открывать Figma, читать Google Docs. У тебя уже подключён Google Drive и Figma через MCP."
+  },
+  {
+    q: "Почему много MCP = дороже и медленнее?",
+    a: "Каждый раз когда Claude обращается к MCP-инструменту, туда-обратно летит JSON (большие куски текста). Это ест токены и заполняет контекстное окно. Чем больше MCP подключено и активно используется — тем быстрее контекст заполняется и тем дороже сессия."
+  },
+  {
+    q: "Что такое Docker и зачем он нужен?",
+    a: "Docker — это контейнер, как zip-архив со всем проектом: код, зависимости, настройки окружения. На твоём Mac работает? Значит в Docker-контейнере заработает везде — на Railway, Яндекс Облаке, у другого разработчика. Главная задача: 'у меня работает' → 'везде работает'."
+  },
+  {
+    q: "Что такое образ (image) и контейнер (container) в Docker?",
+    a: "Образ — это рецепт (Dockerfile). Контейнер — это блюдо, приготовленное по этому рецепту. Из одного образа можно запустить много контейнеров. Образ хранишь в Docker Hub как шаблон, контейнер запускаешь на сервере и он работает."
+  },
+  {
+    q: "Что такое порт и зачем он нужен?",
+    a: "Порт — это как номер квартиры в доме (сервере). IP-адрес — адрес дома, порт — конкретная квартира. Твой сервер на порту 8080 слушает входящие запросы. Nginx на 443 принимает HTTPS. База данных на 5432. Без указания порта запрос не знает к кому идти."
+  },
+  {
+    q: "Что делает nginx?",
+    a: "Nginx — входная дверь сервера. Принимает запросы на 80/443 порт и перенаправляет их: /api → твой Python бот на порту 8080, / → статический сайт. Также раздаёт SSL-сертификат (HTTPS), кэширует файлы и защищает от перегрузки. Ты с ним не работаешь напрямую, Railway делает это за тебя."
+  },
+  {
+    q: "Чем отличается Frontend от Backend?",
+    a: "Frontend — всё что видит пользователь в браузере: HTML, CSS, JavaScript. Backend — невидимый сервер: принимает запросы, обрабатывает данные, обращается к базе данных, возвращает ответ. Аналогия: ресторан — зал (frontend) и кухня (backend). Официант (API) передаёт заказ между ними."
+  },
+  {
+    q: "Что такое API и REST API?",
+    a: "API — договор о том как программы разговаривают друг с другом. REST API — самый популярный тип: запросы через HTTP, данные в JSON. GET /users — получи список пользователей. POST /users — создай пользователя. Telegram Bot API — тоже REST: ты шлёшь запросы к Telegram, он отвечает JSON'ом."
+  },
+  {
+    q: "Что такое JSON?",
+    a: "JSON — формат данных для обмена между программами. Как словарь Python, только текстом: {\"name\": \"Sofya\", \"age\": 30}. Все API отдают JSON. Его можно читать и писать в любом языке. В Python: json.loads() — текст → словарь, json.dumps() — словарь → текст."
+  },
+  {
+    q: "Зачем TypeScript если есть JavaScript?",
+    a: "TypeScript добавляет типы: функция теперь знает что принимает число, а не строку. Это ловит ошибки до запуска: function add(a: number, b: number). JS молчал бы, TS скажет ошибку сразу. В больших проектах спасает от дебага на продакшене. Твои React-проекты скорее всего на TS."
+  },
+  {
+    q: "Что такое вертикальные срезы (vertical slices)?",
+    a: "Вертикальный срез — это одна маленькая рабочая фича от UI до базы данных. Не 'сделала весь UI', не 'настроила всю базу' — а 'пользователь может войти в аккаунт' (и кнопка, и проверка, и база). Каждый срез — рабочий кусок продукта. Антипаттерн: сначала все таблицы в БД, потом весь UI."
+  },
+  {
+    q: "Что такое Definition of Done (DoD)?",
+    a: "Список критериев, при которых задача считается РЕАЛЬНО выполненной — не 'я написала код', а 'фича работает, протестирована, задеплоена'. Пример DoD: код написан → тесты пройдены → задеплоено на прод → проверено в браузере → PM принял. Без DoD 'готово' у каждого своё."
+  },
+  {
+    q: "Что такое спецификация (spec) и зачем её писать ДО кода?",
+    a: "Спецификация — документ что именно нужно сделать, зачем, как проверить. Пишется ДО начала кода. Экономит время: лучше потратить час на описание, чем день на переделку. Claude использует spec как техзадание. Без spec вайб-кодинг = телепатия: угадываешь что хочешь сама."
+  },
+  {
+    q: "Почему нельзя отправлять .env файл в ИИ?",
+    a: "В .env хранятся токены — это пароли. BOT_TOKEN, DATABASE_URL, API_KEY. Если отправить Claude — токен потенциально попадёт в логи сессии. Вместо этого описывай структуру: 'у меня есть переменная BOT_TOKEN, она не читается'. ИИ поможет без знания значений. Скомпрометированный токен = взломанный аккаунт."
+  },
+];
+
+let currentCard = 0;
+let isFlipped = false;
+
+function renderDots() {
+  const dots = document.getElementById('fc-dots');
+  dots.innerHTML = '';
+  cards.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'fc-dot' + (i === currentCard ? ' active' : '');
+    d.onclick = () => goToCard(i);
+    d.style.cursor = 'pointer';
+    dots.appendChild(d);
+  });
+}
+
+function updateCard() {
+  const card = document.getElementById('flashcard');
+  card.classList.remove('flipped');
+  isFlipped = false;
+  setTimeout(() => {
+    document.getElementById('fc-question').textContent = cards[currentCard].q;
+    document.getElementById('fc-answer').textContent = cards[currentCard].a;
+    document.getElementById('fc-progress').textContent = `Карточка ${currentCard + 1} из ${cards.length}`;
+    renderDots();
+  }, 250);
+}
+
+function flipCard() {
+  const card = document.getElementById('flashcard');
+  isFlipped = !isFlipped;
+  card.classList.toggle('flipped', isFlipped);
+}
+
+function nextCard() {
+  currentCard = (currentCard + 1) % cards.length;
+  updateCard();
+}
+
+function prevCard() {
+  currentCard = (currentCard - 1 + cards.length) % cards.length;
+  updateCard();
+}
+
+function goToCard(i) {
+  currentCard = i;
+  updateCard();
+}
+
+renderDots();
+
+// ========== AI Q&A ==========
+function updateKeyStatus() {
+  const key = localStorage.getItem('anthropic_key');
+  const btn = document.getElementById('fc-key-status');
+  if (!btn) return;
+  if (key) {
+    btn.textContent = '🔑 API ключ добавлен';
+    btn.classList.add('has-key');
+  } else {
+    btn.textContent = '🔑 Добавить API ключ';
+    btn.classList.remove('has-key');
+  }
+}
+
+function promptApiKey() {
+  const current = localStorage.getItem('anthropic_key') || '';
+  const key = prompt('Введи свой Anthropic API ключ (начинается с sk-ant-).\nОн хранится только в твоём браузере.', current);
+  if (key === null) return;
+  if (key.trim()) {
+    localStorage.setItem('anthropic_key', key.trim());
+  } else {
+    localStorage.removeItem('anthropic_key');
+  }
+  updateKeyStatus();
+}
+
+async function askAI() {
+  const apiKey = localStorage.getItem('anthropic_key');
+  if (!apiKey) { promptApiKey(); return; }
+
+  const input = document.getElementById('fc-qa-input');
+  const answerDiv = document.getElementById('fc-qa-answer');
+  const sendBtn = document.getElementById('fc-qa-send-btn');
+  const question = input.value.trim();
+  if (!question) return;
+
+  const card = cards[currentCard];
+  sendBtn.disabled = true;
+  answerDiv.className = 'fc-qa-answer show loading';
+  answerDiv.textContent = 'Думаю...';
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true',
+      },
+      body: JSON.stringify({
+        model: 'claude-haiku-4-5-20251001',
+        max_tokens: 400,
+        system: `Ты — технический наставник для начинающего разработчика. Объясняй максимально просто, без жаргона, на примерах реальных проектов студентки:
+- garage-club-bot: Telegram-бот для покерного клуба Garage в Москве, Python + FastAPI + SQLite, деплой на Railway (переезжает на Яндекс Облако)
+- nomads-poker-club: аналогичный бот для клуба Nomads, уже перенесён на Яндекс Облако
+- snap-call-bot: Telegram-бот + веб-приложение, Railway
+- nomads-timer-admin и poker-timer-garage: таймеры для покерных турниров, React + TypeScript + Supabase
+- poker-trainer: статический сайт HTML/JS без сервера
+Отвечай коротко: 2-4 предложения. Используй аналогии из жизни.`,
+        messages: [{ role: 'user', content: `Тема карточки: "${card.q}"\n\nМой вопрос: ${question}` }]
+      })
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error?.message || `Ошибка ${res.status}`);
+    }
+    const data = await res.json();
+    answerDiv.className = 'fc-qa-answer show';
+    answerDiv.textContent = data.content[0].text;
+    input.value = '';
+  } catch (e) {
+    answerDiv.className = 'fc-qa-answer show error';
+    answerDiv.textContent = e.message.includes('401')
+      ? 'Неверный API ключ. Нажми кнопку ключа и введи правильный (sk-ant-...).'
+      : 'Ошибка: ' + e.message;
+  } finally {
+    sendBtn.disabled = false;
+  }
+}
+
+updateKeyStatus();
+
+// ========== QUIZ ==========
+const questions = [
+  {
+    q: "Что такое сервер?",
+    options: ["Программа для создания сайтов", "Обычный компьютер, который никогда не выключается и доступен из интернета", "Браузер на удалённом компьютере", "Тип подключения к интернету"],
+    correct: 1,
+    explanation: "Сервер — это обычный компьютер без экрана и клавиатуры, который стоит в дата-центре, никогда не выключается и ждёт запросов от пользователей."
+  },
+  {
+    q: "Railway — это какой тип хостинга?",
+    options: ["VPS (голый сервер)", "Статический хостинг", "PaaS (готовая платформа)", "Shared hosting"],
+    correct: 2,
+    explanation: "Railway — PaaS (Platform as a Service). Ты загружаешь код с GitHub, Railway сам его запускает. Не надо настраивать сервер вручную."
+  },
+  {
+    q: "Чем Яндекс Облако отличается от Railway?",
+    options: ["Яндекс Облако бесплатный, Railway нет", "На Яндекс Облаке тебе дают голый сервер — всё настраиваешь сама. Railway настраивает всё автоматически.", "Railway хранит данные в России, Яндекс нет", "Никакой разницы"],
+    correct: 1,
+    explanation: "Яндекс Облако — VPS: голый компьютер, всё устанавливаешь и настраиваешь сама. Railway — PaaS: загружаешь код, они сами запускают. VPS дешевле, но сложнее."
+  },
+  {
+    q: "Зачем хранить данные о российских пользователях на российских серверах?",
+    options: ["Это просто быстрее", "Это требует закон 152-ФЗ, плюс нет риска блокировки Роскомнадзором", "Это дешевле", "GitHub так требует"],
+    correct: 1,
+    explanation: "Закон 152-ФЗ обязывает хранить персональные данные россиян в России. Плюс российские серверы не могут заблокировать Роскомнадзором, и скорость для местных пользователей лучше."
+  },
+  {
+    q: "Что такое GitHub?",
+    options: ["Программа для написания кода", "Облачное хранилище для кода с историей изменений", "Хостинг для сайтов", "Мессенджер для разработчиков"],
+    correct: 1,
+    explanation: "GitHub — как Google Диск для кода. Хранит код в облаке, запоминает каждое изменение. Railway берёт код именно оттуда для деплоя."
+  },
+  {
+    q: "Что произойдёт если написать токен бота прямо в код?",
+    options: ["Ничего страшного", "Бот перестанет работать", "Токен попадёт на GitHub и бот могут взломать", "Railway не даст задеплоить"],
+    correct: 2,
+    explanation: "Код хранится на GitHub. Если репозиторий публичный или кто-то получит доступ — они увидят токен и смогут управлять твоим ботом. Всегда используй .env файл."
+  },
+  {
+    q: "Для чего нужен файл .env?",
+    options: ["Чтобы настроить дизайн сайта", "Чтобы хранить секретные данные: токены, пароли, API-ключи — отдельно от кода", "Чтобы Railway знал как запускать проект", "Чтобы подключить базу данных"],
+    correct: 1,
+    explanation: ".env хранит секреты: токен бота, пароль от базы данных. Этот файл не загружается на GitHub. На Railway эти же данные вводятся через раздел Variables."
+  },
+  {
+    q: "Что такое DNS?",
+    options: ["Язык программирования", "Телефонная книга интернета — переводит имя сайта в IP-адрес", "Тип базы данных", "Протокол шифрования"],
+    correct: 1,
+    explanation: "DNS хранит соответствие между красивым именем (garage-club.ru) и реальным IP-адресом сервера. Браузер спрашивает DNS: какой IP у этого домена? Получает ответ и идёт туда."
+  },
+  {
+    q: "Почему SQLite опасен для продакшена на Railway?",
+    options: ["SQLite слишком медленный", "При деплое или перезапуске файл .db может исчезнуть вместе со всеми данными", "SQLite не работает с Python", "Railway не поддерживает SQLite"],
+    correct: 1,
+    explanation: "SQLite хранит данные в файле .db на диске. На Railway при каждом деплое сервер пересоздаётся в новом контейнере — файл может не сохраниться. Все данные игроков пропадут."
+  },
+  {
+    q: "Что такое деплой?",
+    options: ["Написание нового функционала", "Перемещение кода с ноутбука на сервер, чтобы он стал доступен пользователям", "Создание базы данных", "Покупка домена"],
+    correct: 1,
+    explanation: "Деплой — это 'выпустить в свет'. Пока код только на ноутбуке — его никто не видит. После деплоя — сайт или бот работает для всех пользователей."
+  },
+  {
+    q: "Для каких проектов подходит статический хостинг (Netlify, Vercel)?",
+    options: ["Для Telegram-ботов", "Для сайтов только из HTML/CSS/JS без базы данных и серверной логики", "Для любых проектов — это самый универсальный вариант", "Только для Python-приложений"],
+    correct: 1,
+    explanation: "Статический хостинг — только для HTML/CSS/JS без сервера. Твой poker-trainer идеально подходит. А боты и приложения с базой данных требуют настоящего сервера."
+  },
+  {
+    q: "Для чего нужен файл Procfile?",
+    options: ["Для хранения паролей", "Для описания структуры базы данных", "Чтобы сказать Railway/Heroku как запускать проект", "Для настройки дизайна"],
+    correct: 2,
+    explanation: "Procfile содержит команду запуска. В Гараже написано 'web: python run.py' — Railway читает это и запускает именно так. Без Procfile платформа не знает как стартовать проект."
+  },
+  {
+    q: "Что происходит когда ты меняешь A-запись в DNS?",
+    options: ["Сайт сразу перестаёт работать навсегда", "Меняешь на какой IP-адрес ведёт домен. Обновление распространяется по миру до 24 часов.", "База данных переезжает автоматически", "Домен продлевается"],
+    correct: 1,
+    explanation: "A-запись в DNS говорит: 'этот домен ведёт на этот IP'. Когда переносишь сайт на новый сервер — меняешь IP в A-записи. Интернет обновляется постепенно — занимает от минут до суток."
+  },
+  {
+    q: "Что такое SSH?",
+    options: ["Протокол шифрования базы данных", "Способ войти в удалённый сервер через интернет и управлять им с клавиатуры", "Тип хостинга", "Язык разметки"],
+    correct: 1,
+    explanation: "SSH позволяет подключиться к серверу (VPS) удалённо и вводить команды — как если бы ты сидела за этим компьютером. Нужен для работы с Яндекс Облаком."
+  },
+  {
+    q: "Чем PostgreSQL отличается от SQLite?",
+    options: ["PostgreSQL бесплатный, SQLite нет", "PostgreSQL работает как отдельный сервер, надёжен для продакшена. SQLite — просто файл, может пропасть.", "SQLite быстрее PostgreSQL", "Нет разницы, можно использовать любой"],
+    correct: 1,
+    explanation: "SQLite = файл на диске, удобен для разработки, но ненадёжен на облачных серверах. PostgreSQL = отдельная программа-сервер, данные хранит надёжно, стандарт для продакшена."
+  },
+  {
+    q: "Что такое токен в контексте ИИ?",
+    options: ["Токен бота в Telegram", "Маленький кусочек текста — Claude оперирует ими вместо слов. ~1 токен = 4 символа", "Пароль для API", "Единица измерения скорости"],
+    correct: 1,
+    explanation: "Токен — это фрагмент текста которым оперирует языковая модель. Примерно 1 токен = 4 символа или ¾ слова. За токены платишь: чем длиннее диалог — тем дороже сессия."
+  },
+  {
+    q: "Почему Claude иногда 'забывает' что было в начале длинного разговора?",
+    options: ["Это баг, его надо починить", "У Claude есть контекстное окно — ограниченная память. Что не влезает — он не видит", "Claude намеренно игнорирует старые сообщения", "Это особенность русского языка"],
+    correct: 1,
+    explanation: "Контекстное окно — рабочая память Claude. Всё что туда помещается — он анализирует. Что не помещается — не видит совсем. В очень длинных сессиях начало диалога «выпадает» из памяти."
+  },
+  {
+    q: "В чём разница между Commands (/commit) и Skills в Claude Code?",
+    options: ["Нет разницы", "Commands ты вызываешь вручную. Skills — Claude знает сам и применяет когда нужно", "Skills дороже Commands", "Commands работают только в терминале"],
+    correct: 1,
+    explanation: "Commands = ты явно пишешь /команду. Skills = Claude сам знает что и когда делать, как обученный коллега. Skills загружаются в контекст при старте сессии."
+  },
+  {
+    q: "Что такое MCP в Claude Code?",
+    options: ["Язык программирования", "Плагины которые дают Claude доступ к внешним сервисам: GitHub, Figma, Google Drive", "Тип базы данных", "Команда для деплоя"],
+    correct: 1,
+    explanation: "MCP (Model Context Protocol) = плагины для Claude. Без MCP Claude знает только текст в чате. С MCP — может читать файлы на компьютере, смотреть GitHub, открывать Figma. У тебя уже подключён Google Drive и Figma."
+  },
+  {
+    q: "Почему Railway лучше описывается как 'прачечная', а Яндекс Облако — как 'стиральная машина'?",
+    options: ["Потому что Railway стоит в России", "Railway делает всё за тебя (сдал — получил чистое). Яндекс Облако — делаешь сам, но полный контроль", "Яндекс Облако дороже Railway", "Это просто маркетинговые слоганы"],
+    correct: 1,
+    explanation: "Аналогия из курса по вайб-кодингу: PaaS (Railway) — прачечная, отдал код и он сам всё настроил. VPS (Яндекс Облако) — купил стиральную машину, стираешь сам но дешевле и контроль твой."
+  },
+  {
+    q: "Чем занимается Frontend разработчик?",
+    options: ["Настраивает серверы и базы данных", "Пишет то что пользователь видит в браузере: HTML, CSS, JavaScript", "Только рисует дизайн в Figma", "Деплоит приложения на Railway"],
+    correct: 1,
+    explanation: "Frontend — всё что в браузере: структура (HTML), стили (CSS), логика на клиенте (JS/React). Backend — сервер, база данных, API. Ты сейчас работаешь с обоими уровнями."
+  },
+  {
+    q: "Что такое Docker образ (image)?",
+    options: ["Скриншот приложения", "Шаблон/рецепт для запуска контейнера со всеми зависимостями", "Иконка приложения", "Резервная копия базы данных"],
+    correct: 1,
+    explanation: "Docker image = рецепт. Docker container = готовое блюдо по этому рецепту. Из одного образа запускаешь много контейнеров на разных серверах."
+  },
+  {
+    q: "На каком порту обычно работает HTTPS?",
+    options: ["8080", "3000", "443", "5432"],
+    correct: 2,
+    explanation: "Стандартные порты: HTTP — 80, HTTPS — 443, PostgreSQL — 5432, Redis — 6379. Когда ты открываешь https://сайт.ру — браузер автоматически идёт на порт 443."
+  },
+  {
+    q: "Что такое вертикальный срез в разработке?",
+    options: ["Разрезать базу данных на части", "Сначала весь UI, потом вся база данных", "Одна рабочая фича от интерфейса до базы данных", "Срез кода для ревью"],
+    correct: 2,
+    explanation: "Вертикальный срез = одна полная маленькая фича: кнопка + логика + база данных. Работает и деплоится сразу. Антипаттерн: горизонтальный срез = сначала все таблицы БД, потом весь UI."
+  },
+  {
+    q: "Почему спецификацию (spec) пишут ДО начала кода?",
+    options: ["Это обязательное требование Railway", "Чтобы понять что делать, зачем, и как проверить — до того как потратить время на код", "Чтобы Claude сделал за тебя всё сам", "Это старомодный подход, сейчас не нужно"],
+    correct: 1,
+    explanation: "Час на spec экономит день переделок. Spec отвечает на: что делаем? зачем? как проверим что готово? Только потом — код. Без spec вайб-кодинг = угадываешь что хочешь сама."
+  },
+  {
+    q: "Что правильно написать Claude вместо 'вот мой .env'?",
+    options: ["Отправить .env как файл, не как текст", "Описать структуру: 'есть переменная BOT_TOKEN, она не читается из Railway'", "Написать значения токенов в зашифрованном виде", "Спросить как обойти переменные окружения"],
+    correct: 1,
+    explanation: "Токены — пароли. Нельзя отправлять значения в ИИ. Описывай структуру: 'у меня есть BOT_TOKEN', 'переменная DATABASE_URL'. Claude поможет без знания реальных значений."
+  },
+  {
+    q: "Что такое Definition of Done?",
+    options: ["Дата сдачи проекта", "Список критериев при которых задача считается реально выполненной", "Команда для завершения работы сервера", "Последний коммит в ветке"],
+    correct: 1,
+    explanation: "DoD = договор о 'готово'. Пример: код написан → задеплоено → проверено в браузере → PM принял. Без DoD у каждого своё понимание 'готово' и фича может сломаться на проде."
+  },
+  {
+    q: "Для чего нужен JSON?",
+    options: ["Это язык программирования для бэкенда", "Формат для передачи данных между программами: {\"key\": \"value\"}", "База данных в текстовом формате", "Альтернатива Docker"],
+    correct: 1,
+    explanation: "JSON — универсальный язык обмена данными. Все REST API возвращают JSON. В Python: json.loads() читает, json.dumps() пишет. Telegram Bot API отвечает тебе именно JSON'ом."
+  }
+];
+
+let userAnswers = new Array(questions.length).fill(null);
+let quizSubmitted = false;
+
+function buildQuiz() {
+  const form = document.getElementById('quiz-form');
+  form.innerHTML = '';
+  questions.forEach((q, qi) => {
+    const block = document.createElement('div');
+    block.className = 'quiz-question-block';
+    block.innerHTML = `
+      <div class="quiz-q-num">Вопрос ${qi + 1} из ${questions.length}</div>
+      <div class="quiz-q-text">${q.q}</div>
+      <div class="quiz-options" id="opts-${qi}">
+        ${q.options.map((opt, oi) => `
+          <div class="quiz-option" id="opt-${qi}-${oi}" onclick="selectOption(${qi}, ${oi})">
+            <div class="quiz-option-dot">${oi + 1}</div>
+            <span>${opt}</span>
+          </div>
+        `).join('')}
+      </div>
+      <div class="quiz-explanation" id="exp-${qi}"></div>
+    `;
+    form.appendChild(block);
+  });
+}
+
+function selectOption(qi, oi) {
+  if (quizSubmitted) return;
+  userAnswers[qi] = oi;
+  document.querySelectorAll(`#opts-${qi} .quiz-option`).forEach((el, i) => {
+    el.classList.toggle('selected', i === oi);
+    el.querySelector('.quiz-option-dot').textContent = el.classList.contains('selected') ? '✓' : (i + 1);
+  });
+  const answered = userAnswers.filter(a => a !== null).length;
+  document.getElementById('quiz-submit').textContent = `Проверить ответы (отвечено ${answered} из ${questions.length})`;
+}
+
+function submitQuiz() {
+  if (quizSubmitted) return;
+  const unanswered = userAnswers.filter(a => a === null).length;
+  if (unanswered > 0) {
+    if (!confirm(`Ты ответила не на все вопросы (пропущено ${unanswered}). Отправить так?`)) return;
+  }
+  quizSubmitted = true;
+  document.getElementById('quiz-submit').disabled = true;
+
+  let score = 0;
+  const wrong = [];
+
+  questions.forEach((q, qi) => {
+    const ua = userAnswers[qi];
+    const isCorrect = ua === q.correct;
+    if (isCorrect) score++;
+    else wrong.push({ qi, ua, q });
+
+    document.querySelectorAll(`#opts-${qi} .quiz-option`).forEach((el, oi) => {
+      el.classList.remove('selected');
+      if (oi === q.correct) {
+        el.classList.add('correct');
+        el.querySelector('.quiz-option-dot').textContent = '✓';
+      } else if (oi === ua && ua !== q.correct) {
+        el.classList.add('wrong');
+        el.querySelector('.quiz-option-dot').textContent = '✗';
+      }
+    });
+
+    const exp = document.getElementById(`exp-${qi}`);
+    exp.classList.add('show');
+    if (isCorrect) {
+      exp.innerHTML = `<strong>Правильно!</strong> ${q.explanation}`;
+    } else {
+      exp.classList.add('wrong-exp');
+      const yourAns = ua !== null ? q.options[ua] : 'не ответила';
+      exp.innerHTML = `<strong>Неверно.</strong> Ты выбрала: «${yourAns}». Правильный ответ: «${q.options[q.correct]}». ${q.explanation}`;
+    }
+  });
+
+  showResults(score, wrong);
+}
+
+function showResults(score, wrong) {
+  const results = document.getElementById('quiz-results');
+  results.classList.add('show');
+
+  document.getElementById('results-score').textContent = `${score}/${questions.length}`;
+
+  let label = '';
+  if (score === questions.length) label = 'Всё правильно! Отличный результат.';
+  else if (score >= 12) label = 'Отлично! Основу ты понимаешь хорошо.';
+  else if (score >= 9) label = 'Неплохо! Есть что подтянуть — смотри разбор ниже.';
+  else if (score >= 6) label = 'Пройди учебник ещё раз и повтори карточки.';
+  else label = 'Вернись к учебнику — там всё есть. Потом пересдай.';
+
+  document.getElementById('results-label').textContent = label;
+
+  if (wrong.length === 0) {
+    document.getElementById('results-wrong-title').textContent = 'Ошибок нет — ты молодец!';
+    return;
+  }
+
+  document.getElementById('results-wrong-title').textContent = `Ошибки (${wrong.length}):`;
+
+  const items = document.getElementById('results-items');
+  items.innerHTML = '';
+  wrong.forEach(({ qi, ua, q }) => {
+    const div = document.createElement('div');
+    div.className = 'result-item';
+    const yourAns = ua !== null ? q.options[ua] : 'не ответила';
+    div.innerHTML = `
+      <div class="result-item-q"><span class="result-icon">✗</span> ${q.q}</div>
+      <div class="result-answer">Твой ответ: ${yourAns}</div>
+      <div class="result-correct">Правильно: ${q.options[q.correct]}</div>
+      <div class="result-exp">${q.explanation}</div>
+    `;
+    items.appendChild(div);
+  });
+
+  results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function restartQuiz() {
+  quizSubmitted = false;
+  userAnswers = new Array(questions.length).fill(null);
+  document.getElementById('quiz-results').classList.remove('show');
+  document.getElementById('quiz-submit').disabled = false;
+  document.getElementById('quiz-submit').textContent = 'Проверить ответы';
+  buildQuiz();
+  window.scrollTo(0, 0);
+}
+
+// ========== ROADMAP NAVIGATION ==========
+const dayTargets = { 1:'s1', 2:'s5', 3:'s8' };
+function startDay(day) {
+  if (day === 4) {
+    document.getElementById('section-journey').scrollIntoView({ behavior:'smooth', block:'start' });
+    return;
+  }
+  // Switch to учебник tab
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-guide').classList.add('active');
+  document.querySelector('.tab[onclick*="guide"]').classList.add('active');
+  window.scrollTo(0, 0);
+  // Scroll to first section of that day
+  setTimeout(() => {
+    const el = document.getElementById(dayTargets[day]);
+    if (el) el.scrollIntoView({ behavior:'smooth', block:'start' });
+  }, 80);
+}
+
+// ========== ACCORDION (аварийные сценарии) ==========
+function toggleAcc(trigger) {
+  const content = trigger.nextElementSibling;
+  const arrow = trigger.querySelector('span:last-child');
+  const isOpen = content.classList.contains('open');
+  content.classList.toggle('open', !isOpen);
+  arrow.textContent = isOpen ? '▼' : '▲';
+}
+
+// ========== SECTION DONE BUTTONS (учебник) ==========
+const guideTotal = document.querySelectorAll('#panel-guide .section').length;
+
+function updateGuideProgress() {
+  let done = 0;
+  document.querySelectorAll('#panel-guide .section').forEach((_, i) => {
+    if (localStorage.getItem('sd' + i) === '1') done++;
+  });
+  const pct = guideTotal ? Math.round(done / guideTotal * 100) : 0;
+  const fill = document.getElementById('gp-fill');
+  const count = document.getElementById('gp-count');
+  if (fill) fill.style.width = pct + '%';
+  if (count) count.textContent = done + ' из ' + guideTotal;
+}
+
+(function() {
+  // Insert progress header after TOC
+  const toc = document.querySelector('#panel-guide .guide > div');
+  if (toc) {
+    const ph = document.createElement('div');
+    ph.className = 'guide-progress-header';
+    ph.innerHTML = '<span class="guide-progress-label">Прогресс по учебнику:</span>' +
+      '<div class="guide-progress-track"><div class="guide-progress-fill" id="gp-fill" style="width:0%"></div></div>' +
+      '<span class="guide-progress-count" id="gp-count">0 из ' + guideTotal + '</span>';
+    toc.after(ph);
+  }
+
+  document.querySelectorAll('#panel-guide .section').forEach((section, i) => {
+    const done = localStorage.getItem('sd' + i) === '1';
+    const wrap = document.createElement('div');
+    wrap.className = 'sec-done-wrap';
+    wrap.innerHTML = `<button class="sec-done-btn${done ? ' done' : ''}" data-i="${i}" onclick="toggleDone(this)">
+      <span class="sec-done-check">${done ? '✓' : ''}</span>
+      <span>${done ? 'Изучено' : 'Отметить как изученное'}</span>
+    </button>`;
+    section.appendChild(wrap);
+  });
+
+  updateGuideProgress();
+})();
+
+function toggleDone(btn) {
+  const i = btn.dataset.i;
+  const isDone = btn.classList.toggle('done');
+  localStorage.setItem('sd' + i, isDone ? '1' : '0');
+  btn.querySelector('.sec-done-check').textContent = isDone ? '✓' : '';
+  btn.querySelector('span:last-child').textContent = isDone ? 'Изучено' : 'Отметить как изученное';
+  updateGuideProgress();
+}
+
+buildQuiz();
+</script>
+</body>
+</html>
