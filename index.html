@@ -382,6 +382,86 @@ code { background:#f0f0f0; padding:2px 8px; border-radius:5px; font-family:monos
 .guide-progress-track { flex:1; max-width:220px; height:5px; background:#e0e0e0; border-radius:3px; }
 .guide-progress-fill { height:100%; background:#4caf6e; border-radius:3px; transition:width 0.3s; }
 .guide-progress-count { font-size:13px; font-weight:700; color:#2e7d4f; white-space:nowrap; }
+
+/* ============ АДАПТИВ ============ */
+@media (max-width: 900px) {
+  .grid-3 { grid-template-columns: repeat(2,1fr); }
+  .grid-4 { grid-template-columns: repeat(2,1fr); }
+}
+
+@media (max-width: 640px) {
+  /* Header */
+  .header { padding: 32px 20px 28px; }
+  .header h1 { font-size: 32px; letter-spacing: -1px; }
+  .header .subtitle { font-size: 15px; }
+
+  /* Tabs */
+  .tabs { padding: 0 4px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .tab { padding: 14px 16px; font-size: 13px; }
+
+  /* Panels padding */
+  .guide { padding: 24px 20px; }
+  .cards-panel { padding: 24px 20px; }
+  .quiz-panel { padding: 24px 20px; }
+
+  /* Section headers */
+  .section-header-text h2 { font-size: 22px; }
+  .section { margin-bottom: 56px; }
+
+  /* Grids → single column */
+  .grid-2 { grid-template-columns: 1fr; }
+  .grid-3 { grid-template-columns: 1fr; }
+  .grid-4 { grid-template-columns: 1fr; }
+
+  /* TOC → single column */
+  .toc-grid { display: block !important; }
+  .toc-grid a { display: block; }
+
+  /* Big answer & analogy */
+  .big-answer { padding: 20px; font-size: 15px; }
+  .analogy { padding: 16px 18px; }
+
+  /* Cards panel */
+  .cards-panel h2 { font-size: 24px; }
+
+  /* Flashcard */
+  .flashcard-scene { width: 100%; height: 280px; }
+  .flashcard-face { padding: 24px; }
+  .flashcard-question { font-size: 18px; }
+  .flashcard-answer { font-size: 14px; }
+  .flashcard-controls { flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .fc-dots { flex-wrap: wrap; justify-content: center; max-width: 280px; }
+  .fc-qa { width: 100%; }
+
+  /* Quiz */
+  .quiz-panel h2 { font-size: 24px; }
+  .quiz-q-text { font-size: 17px; }
+  .quiz-option { font-size: 14px; padding: 14px 16px; }
+
+  /* Results */
+  .results { padding: 24px 20px; }
+  .results-score { font-size: 48px; }
+
+  /* Compare table → scrollable */
+  .compare-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .compare { min-width: 480px; }
+  .compare th, .compare td { padding: 12px 14px; }
+
+  /* Cmd line */
+  .cmd-line { flex-direction: column; gap: 4px; }
+  .cmd-desc { text-align: left; }
+
+  /* Guide progress */
+  .guide-progress-header { flex-wrap: wrap; gap: 10px; }
+  .guide-progress-track { max-width: 100%; width: 100%; }
+
+  /* Practice */
+  .ps-cmd { white-space: pre-wrap; }
+
+  /* Flow */
+  .flow { gap: 8px; padding: 16px; }
+  .flow-step { padding: 0 8px; }
+}
 </style>
 </head>
 <body>
@@ -408,7 +488,7 @@ code { background:#f0f0f0; padding:2px 8px; border-radius:5px; font-family:monos
   <!-- ОГЛАВЛЕНИЕ -->
   <div style="background:#f5f5f5;border:1px solid #e8e8e8;border-radius:16px;padding:28px 32px;margin-bottom:56px;">
     <div style="font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#999;margin-bottom:20px;">Оглавление — кликни чтобы перейти</div>
-    <div style="display:grid;grid-template-rows:repeat(10,auto);grid-auto-flow:column;grid-auto-columns:1fr;gap:0;">
+    <div class="toc-grid" style="display:grid;grid-template-rows:repeat(10,auto);grid-auto-flow:column;grid-auto-columns:1fr;gap:0;">
       <a href="#s1" class="toc-link">1. Что такое интернет</a>
       <a href="#s2" class="toc-link">2. Что такое сервер</a>
       <a href="#s3" class="toc-link">3. Что такое дата-центр</a>
